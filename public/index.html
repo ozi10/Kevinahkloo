@@ -2,25 +2,48 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kesvinahakloo Estate — Speciality coffee from Chikmagalur</title>
-<meta name="theme-color" content="#2a1d14">
+<meta name="theme-color" content="#1e1712">
 <meta property="og:title" content="Kesvinahakloo Estate — From Our Estate to Your Cup">
 <meta property="og:image" content="images/hero.jpg">
 <meta property="og:type" content="website">
 <link rel="icon" href="favicon.png" type="image/png">
 <meta name="description" content="Single origin Speciality Arabica, Robusta and Excelsa from a 150+ year old estate in Aldur, Chikmagalur. Grown, roasted and delivered by Kesvinahakloo Estate.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head><body class="onhero">
 <header>
-  <a class="logo" href="index.html">Kesvina Hakloo</a>
-  <nav><a href="#estate">Estate</a><a href="#award">Award</a><a href="#coffee">Coffee</a><a href="shop.html">Shop</a></nav>
+  <a class="logo" href="index.html">
+    <svg class="brand-mark" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="8" y="6" width="48" height="52" rx="16"/>
+      <path d="M32 58V28"/>
+      <ellipse cx="32" cy="19" rx="7" ry="9.5"/>
+      <path d="M32 10c-2.5 3.5-2.5 14.5 0 18"/>
+      <path d="M32 34c-7-1-13-5-15-11 7 0 12 4 15 11Z"/>
+      <path d="M32 38c7-1 13-5 15-11-7 0-12 4-15 11Z"/>
+      <path d="M32 47c-7-1-13-5-15-11 7 0 12 4 15 11Z"/>
+      <path d="M32 50c7-1 13-5 15-11-7 0-12 4-15 11Z"/>
+    </svg>
+    <span>Kesvinahakloo</span>
+  </a>
+  <nav>
+    <a class="hide-sm" href="#estate">Estate</a>
+    <a class="hide-sm" href="#coffee">Coffee</a>
+    <a class="hide-sm" href="#award">Award</a>
+    <a class="nav-cta" href="shop.html">Shop</a>
+  </nav>
 </header>
 
 <div class="hero">
-  <div class="img"></div>
-  <h1>From Our Estate to Your Cup.</h1>
-  <p>Grown at our estate. Roasted at our estate. Delivered to you.</p>
+  <div class="img" aria-hidden="true"></div>
+  <div class="hero-inner">
+    <span class="eyebrow">Aldur, Chikmagalur · 1,200 MASL</span>
+    <h1>From Our Estate to Your Cup.</h1>
+    <p>Grown at our estate. Roasted at our estate. Delivered to you.</p>
+    <div class="hero-actions">
+      <a class="btn light" href="shop.html">Shop the coffee</a>
+    </div>
+  </div>
 </div>
 
 <section id="estate">
@@ -41,11 +64,15 @@
   </div>
   <div class="gallery">
     <figure>
-      <img src="images/picking.jpg" alt="Hands picking ripe coffee cherries from the branch" loading="lazy" width="1080" height="1350">
+      <div class="frame">
+        <img src="images/picking.jpg" alt="Hands picking ripe coffee cherries from the branch" loading="lazy" width="1080" height="1350">
+      </div>
       <figcaption>Hand-picked, only when ripe</figcaption>
     </figure>
     <figure>
-      <img src="images/drying.jpg" alt="Coffee cherries drying on a patio at the estate" loading="lazy" width="1200" height="1600">
+      <div class="frame">
+        <img src="images/drying.jpg" alt="Coffee cherries drying on a patio at the estate" loading="lazy" width="1200" height="1600">
+      </div>
       <figcaption>Dried on the estate patios</figcaption>
     </figure>
   </div>
@@ -53,38 +80,60 @@
 
 <section id="coffee">
   <div class="split center">
-    <div class="ph" role="img" aria-label="Hands holding freshly picked red coffee cherries" style="background-image:url('images/coffee.jpg')"></div>
+    <figure class="media">
+      <img src="images/coffee.jpg" alt="Hands holding freshly picked red coffee cherries" loading="lazy" width="960" height="1200">
+    </figure>
     <div>
       <div class="label">The Coffee</div>
-      <h2 style="margin-bottom:28px">Roasted at our estate. Delivered to you.</h2>
+      <h2>Roasted at our estate. Delivered to you.</h2>
       <div class="txt">
         <p>We offer single origin Speciality Arabica, Robusta and Excelsa coffee beans, roasted in-house at our estate to bring out their distinctive flavours and aromas.</p>
         <p>Grown at our estate. Roasted at our estate. Delivered to you.</p>
       </div>
-      <p style="margin-top:36px"><a class="btn" href="shop.html">Shop the coffee</a></p>
+      <div class="cta-row"><a class="btn" href="shop.html">Shop the coffee</a></div>
     </div>
   </div>
 </section>
 
 <section id="award">
-  <div class="split center">
-    <figure class="award"><img src="images/award.jpg" alt="Ernesto Illy International Coffee Award 2017 trophy with an illy espresso cup" loading="lazy" width="1400" height="1050"></figure>
+  <div class="split center flip">
     <div>
       <div class="label">Recognition</div>
-      <h2 style="margin-bottom:28px">Among the best coffees in India.</h2>
+      <h2>Among the best coffees in India.</h2>
       <div class="txt"><p>In 2017, our coffee was recognised with the Illy Coffee Award for the 3rd Best Coffee in India, presented in the USA.</p></div>
     </div>
+    <figure class="award">
+      <img src="images/award.jpg" alt="Ernesto Illy International Coffee Award 2017 trophy with an illy espresso cup" loading="lazy" width="1400" height="1050">
+    </figure>
   </div>
 </section>
 
-<section class="band">
-  <h2>Explore our collection and bring home your favourite coffee today.</h2>
-  <a class="btn" href="shop.html">Shop the collection</a>
+<section class="band-wrap">
+  <div class="band">
+    <div class="label">Single Origin · Small Batch</div>
+    <h2>Explore our collection and bring home your favourite coffee today.</h2>
+    <a class="btn light" href="shop.html">Shop the collection</a>
+  </div>
 </section>
 
 <footer>
-  <div class="fbrand"><img src="images/logo.png" alt="" width="40" height="38"><span>© <span class="year"></span> Kesvinahakloo Estate</span></div>
-  <div><a href="mailto:tameem@kesvinahakloo.com">tameem@kesvinahakloo.com</a></div>
+  <div class="fbrand">
+    <svg class="brand-mark green" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="8" y="6" width="48" height="52" rx="16"/>
+      <path d="M32 58V28"/>
+      <ellipse cx="32" cy="19" rx="7" ry="9.5"/>
+      <path d="M32 10c-2.5 3.5-2.5 14.5 0 18"/>
+      <path d="M32 34c-7-1-13-5-15-11 7 0 12 4 15 11Z"/>
+      <path d="M32 38c7-1 13-5 15-11-7 0-12 4-15 11Z"/>
+      <path d="M32 47c-7-1-13-5-15-11 7 0 12 4 15 11Z"/>
+      <path d="M32 50c7-1 13-5 15-11-7 0-12 4-15 11Z"/>
+    </svg>
+    <span>© <span class="year"></span> Kesvinahakloo Estate</span>
+  </div>
+  <div class="flinks">
+    <a href="shop.html">Shop</a>
+    <a href="mailto:tameem@kesvinahakloo.com">tameem@kesvinahakloo.com</a>
+  </div>
 </footer>
 <script src="year.js" defer></script>
 </body></html>

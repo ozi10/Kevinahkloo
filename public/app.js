@@ -30,12 +30,21 @@ function el(tag, props = {}, ...kids) {
 
 function renderGrid() {
   $("#grid").replaceChildren(...PRODUCTS.map((p) =>
-    el("div", { class: "card" },
-      el("div", { class: "ph", ...(p.img ? { style: `background-image:url('${encodeURI(p.img)}')` } : {}) }, p.img ? "" : p.name),
-      el("h3", {}, p.name + " ", el("span", { class: "size" }, "· " + p.size)),
-      el("div", { class: "meta" }, p.meta, el("br"), p.notes),
-      el("div", { class: "row" }, el("span", {}, fmt(p.price)),
-        el("button", { class: "btn", type: "button", data: { add: p.id }, "aria-label": `Add ${p.name} ${p.size} to cart` }, "Add to cart")))
+    el("article", { class: "card" },
+      ...(p.img ? [el("div", { class: "card-media" }, el("img", { src: encodeURI(p.img), alt: `${p.name} ${p.size}`, loading: "lazy" }))] : []),
+      el("div", { class: "card-top" },
+        el("span", { class: "card-meta" }, p.meta),
+        el("span", { class: "size-pill" }, p.size)
+      ),
+      el("div", { class: "card-body" },
+        el("h3", {}, p.name),
+        el("p", { class: "notes" }, p.notes)
+      ),
+      el("div", { class: "row" },
+        el("span", { class: "price" }, fmt(p.price)),
+        el("button", { class: "btn", type: "button", data: { add: p.id }, "aria-label": `Add ${p.name} ${p.size} to cart` }, "Add to cart")
+      )
+    )
   ));
 }
 
@@ -50,7 +59,7 @@ function render() {
   $("#lines").replaceChildren(...(ids.length ? ids.map((id) => {
     const p = find(id);
     return el("div", { class: "line" },
-      el("div", {}, p.name, el("small", {}, `${p.size} · ${fmt(p.price)}`)),
+      el("div", { class: "line-info" }, el("strong", {}, p.name), el("small", {}, `${p.size} · ${fmt(p.price)}`)),
       el("div", { class: "qty" },
         el("button", { type: "button", data: { dec: id }, "aria-label": `Decrease ${p.name} ${p.size}` }, "−"),
         el("span", { "aria-live": "polite" }, String(cart[id])),

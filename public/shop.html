@@ -1,70 +1,137 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Shop — Kesvina Hakloo</title>
-<meta name="description" content="Order single-estate coffee from Kesvina Hakloo. Roasted to order and shipped within 3–4 days.">
-<meta name="theme-color" content="#f4efe7">
+<title>Shop — Kesvinahakloo Estate</title>
+<meta name="description" content="Order single-estate coffee from Kesvinahakloo Estate. Roasted to order and shipped within 3–4 days.">
+<meta name="theme-color" content="#faf8f5">
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head><body>
 <header>
-  <a class="logo" href="index.html">Kesvina Hakloo</a>
-  <nav><a href="index.html#estate">Estate</a><a href="shop.html">Shop</a><button type="button" id="openCart" class="navbtn">Cart (<span id="count">0</span>)</button></nav>
+  <a class="logo" href="index.html">
+    <svg class="brand-mark green" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="8" y="6" width="48" height="52" rx="16"/>
+      <path d="M32 58V28"/>
+      <ellipse cx="32" cy="19" rx="7" ry="9.5"/>
+      <path d="M32 10c-2.5 3.5-2.5 14.5 0 18"/>
+      <path d="M32 34c-7-1-13-5-15-11 7 0 12 4 15 11Z"/>
+      <path d="M32 38c7-1 13-5 15-11-7 0-12 4-15 11Z"/>
+      <path d="M32 47c-7-1-13-5-15-11 7 0 12 4 15 11Z"/>
+      <path d="M32 50c7-1 13-5 15-11-7 0-12 4-15 11Z"/>
+    </svg>
+    <span>Kesvinahakloo</span>
+  </a>
+  <nav>
+    <a class="hide-sm" href="index.html#estate">Estate</a>
+    <a class="hide-sm" href="index.html#coffee">Coffee</a>
+    <a class="hide-sm" href="index.html#award">Award</a>
+    <button type="button" id="openCart" class="navbtn cart-pill">Cart <span id="count" class="badge">0</span></button>
+  </nav>
 </header>
 
-<div class="shop-head">
-  <h1>Shop</h1>
-  <p>Roasted to order. Orders ship within 3–4 days of payment.</p>
-</div>
-<div class="grid" id="grid"></div>
+<main>
+  <div class="shop-head">
+    <div class="label">Single Origin · Small Batch</div>
+    <h1>Shop</h1>
+    <p>Roasted to order at our estate in Aldur. Orders ship within 3–4 days of payment.</p>
+  </div>
+  <div class="grid" id="grid"></div>
+</main>
 
 <footer>
-  <div>© <span class="year"></span> Kesvina Hakloo</div>
-  <div><a href="mailto:tameem@kesvinahakloo.com">tameem@kesvinahakloo.com</a></div>
+  <div class="fbrand">
+    <svg class="brand-mark green" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="8" y="6" width="48" height="52" rx="16"/>
+      <path d="M32 58V28"/>
+      <ellipse cx="32" cy="19" rx="7" ry="9.5"/>
+      <path d="M32 10c-2.5 3.5-2.5 14.5 0 18"/>
+      <path d="M32 34c-7-1-13-5-15-11 7 0 12 4 15 11Z"/>
+      <path d="M32 38c7-1 13-5 15-11-7 0-12 4-15 11Z"/>
+      <path d="M32 47c-7-1-13-5-15-11 7 0 12 4 15 11Z"/>
+      <path d="M32 50c7-1 13-5 15-11-7 0-12 4-15 11Z"/>
+    </svg>
+    <span>© <span class="year"></span> Kesvinahakloo Estate</span>
+  </div>
+  <div class="flinks">
+    <a href="index.html">Estate</a>
+    <a href="mailto:tameem@kesvinahakloo.com">tameem@kesvinahakloo.com</a>
+  </div>
 </footer>
 
 <div id="overlay"></div>
 <aside id="drawer" role="dialog" aria-modal="true" aria-labelledby="dtitle" aria-hidden="true">
-  <h2><span id="dtitle" tabindex="-1">Cart</span><button id="close" aria-label="Close">×</button></h2>
-
-  <div id="step-cart">
-    <div id="lines"></div>
-    <div class="total"><span>Total</span><strong id="total">₹0</strong></div>
-    <button class="btn solid" id="toCheckout">Checkout</button>
+  <div class="drawer-head">
+    <h2><span id="dtitle" tabindex="-1">Cart</span></h2>
+    <button id="close" type="button" class="close-btn" aria-label="Close">×</button>
   </div>
 
-  <form id="step-info" class="hide" novalidate>
+  <div id="step-cart" class="drawer-body">
+    <div id="lines"></div>
+    <div class="drawer-foot">
+      <div class="total"><span>Total</span><strong id="total">₹0</strong></div>
+      <button class="btn solid" id="toCheckout">Checkout</button>
+    </div>
+  </div>
+
+  <form id="step-info" class="drawer-body hide" novalidate>
     <button type="button" class="back" data-to="cart">← Back to cart</button>
-    <input name="name" placeholder="Full name" autocomplete="name" aria-label="Full name" required minlength="2" maxlength="100">
-    <input name="phone" type="tel" placeholder="Phone" autocomplete="tel" aria-label="Phone" required maxlength="20">
-    <input name="email" type="email" placeholder="Email (optional)" autocomplete="email" aria-label="Email" maxlength="254">
-    <textarea name="address" rows="3" placeholder="Delivery address with pincode" autocomplete="street-address" aria-label="Delivery address" required minlength="10" maxlength="500"></textarea>
-    <div class="total"><span>Total</span><strong class="t2"></strong></div>
-    <p class="error hide" id="info-error" role="alert"></p>
-    <button class="btn solid">Continue to payment</button>
+    <div class="field">
+      <label for="f-name">Full name</label>
+      <input id="f-name" name="name" placeholder="Asha Rao" autocomplete="name" required minlength="2" maxlength="100">
+    </div>
+    <div class="field">
+      <label for="f-phone">Phone</label>
+      <input id="f-phone" name="phone" type="tel" placeholder="+91 98765 43210" autocomplete="tel" required maxlength="20">
+    </div>
+    <div class="field">
+      <label for="f-email">Email <span class="opt">(optional)</span></label>
+      <input id="f-email" name="email" type="email" placeholder="you@example.com" autocomplete="email" maxlength="254">
+    </div>
+    <div class="field">
+      <label for="f-address">Delivery address</label>
+      <textarea id="f-address" name="address" rows="3" placeholder="House / street, city, state and pincode" autocomplete="street-address" required minlength="10" maxlength="500"></textarea>
+    </div>
+    <div class="drawer-foot">
+      <div class="total"><span>Total</span><strong class="t2"></strong></div>
+      <p class="error hide" id="info-error" role="alert"></p>
+      <button class="btn solid">Continue to payment</button>
+    </div>
   </form>
 
-  <div id="pay" class="hide">
-    <button type="button" class="back" data-to="info">← Back</button>
-    <p>Scan with any UPI app to pay</p>
+  <div id="pay" class="drawer-body hide">
+    <button type="button" class="back" data-to="info">← Back to details</button>
+    <p class="pay-lead">Scan with any UPI app to pay</p>
     <div id="qr"></div>
-    <div class="total" style="justify-content:center;gap:12px"><span>Amount</span><strong class="t2"></strong></div>
-    <p>UPI ID: <span id="upiid"></span></p>
-    <p><a class="upilink" id="upipay" href="#">Pay with a UPI app on this device</a></p>
-    <p>Order reference: <strong id="orderid"></strong></p>
+    <div class="pay-meta">
+      <div class="pay-row"><span>Amount</span><strong class="t2"></strong></div>
+      <div class="pay-row"><span>UPI ID</span><span id="upiid" class="mono"></span></div>
+      <div class="pay-row"><span>Order ref</span><strong id="orderid" class="mono"></strong></div>
+    </div>
+    <p class="pay-app"><a class="upilink" id="upipay" href="#">Pay with a UPI app on this device →</a></p>
     <form id="step-utr" novalidate>
-      <input name="utr" placeholder="Payment reference (UTR) from your UPI app" aria-label="Payment reference (UTR)" required maxlength="30" autocomplete="off">
+      <div class="field">
+        <label for="f-utr">Payment reference (UTR)</label>
+        <input id="f-utr" name="utr" placeholder="12-digit UTR from your UPI app" required maxlength="30" autocomplete="off">
+      </div>
       <p class="error hide" id="pay-error" role="alert"></p>
       <button class="btn solid">I've paid — confirm order</button>
     </form>
   </div>
 
-  <div id="done" class="hide">
-    <p>Thank you! We've received your order <strong id="done-id"></strong> and will confirm once we verify your payment.</p>
-    <p>It ships within 3–4 days of payment.</p>
-    <button type="button" class="btn solid" id="continue">Continue shopping</button>
+  <div id="done" class="drawer-body hide">
+    <div class="done-card">
+      <div class="done-check" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+      </div>
+      <h3>Order received</h3>
+      <p>We've received order <strong id="done-id" class="mono"></strong> and will confirm once we verify your payment.</p>
+      <p>Your coffee is roasted to order and ships within 3–4 days of payment.</p>
+      <button type="button" class="btn solid" id="continue">Continue shopping</button>
+    </div>
   </div>
 </aside>
 
