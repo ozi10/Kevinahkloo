@@ -1,0 +1,19 @@
+import { loadConfig } from "./config.js";
+import { createOrderStore } from "./orders.js";
+import { createSupabaseStore } from "./supabase-store.js";
+import { createMailer } from "./mailer.js";
+import { createApp } from "./app.js";
+
+export const log = (level, msg, extra = {}) =>
+  console[level === "error" ? "error" : "log"](JSON.stringify({ t: new Date().toISOString(), level, msg, ...extra }));
+
+/** Builds the app with Supabase storage when configured, local files otherwise (dev). */
+export async function build(env = process.env) {
+  const cfg = loadConfig(env);
+  let store;
+  if (env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY) store = createSupabaseStore(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
+  else if (cfg.isProd) throw new Error("SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required in production");
+  else { log("warn", "Supabase not configured: using local file storage"); store = createOrderStore(cfg.dataDir); }
+  await store.init();
+  return { cfg, app: createApp({ cfg, store, mailer: createMailer(cfg, log), log }) };
+}

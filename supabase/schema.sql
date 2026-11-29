@@ -1,0 +1,20 @@
+-- Run once in Supabase: Dashboard -> SQL Editor -> New query -> paste -> Run.
+create table if not exists public.orders (
+  id text primary key,
+  status text not null default 'awaiting_payment'
+    check (status in ('awaiting_payment','payment_submitted','confirmed','shipped','cancelled')),
+  items jsonb not null,
+  subtotal integer not null,
+  shipping integer not null,
+  total integer not null,
+  customer jsonb not null,
+  utr text,
+  created_at timestamptz not null default now(),
+  payment_submitted_at timestamptz,
+  notified_at timestamptz
+);
+create index if not exists orders_created_at_idx on public.orders (created_at desc);
+
+-- Customer data: lock the table down. With RLS on and no policies, the public anon key
+-- can read/write nothing. Only the server (service_role key) can access it.
+alter table public.orders enable row level security;
