@@ -45,10 +45,10 @@ test("order total is computed server-side; client prices are ignored", async () 
   const r = await post("/api/orders", { items: [{ id: "kes-yeast-nats", qty: 2, price: 1 }, { id: "bright-sun", qty: 1 }], customer });
   assert.equal(r.status, 201);
   const o = await r.json();
-  assert.equal(o.total, 650 * 2 + 550 + 50);
+  assert.equal(o.total, 750 * 2 + 650 + 50);
   assert.match(o.id, /^KH-[A-Z2-7]{10}$/);
   assert.match(o.qr, /^data:image\/png/);
-  assert.match(o.upiUri, /am=1900/);
+  assert.match(o.upiUri, /am=2200/);
 });
 
 test("rejects bad input", async () => {
