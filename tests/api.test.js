@@ -40,34 +40,34 @@ test("serves pages with security headers and a 404", async () => {
 });
 
 test("order total is computed server-side; client prices are ignored", async () => {
-  const r = await post("/api/orders", { items: [{ id: "estate-250", qty: 2, price: 1 }, { id: "dark-250", qty: 1 }], customer });
+  const r = await post("/api/orders", { items: [{ id: "kes-yeast-nats", qty: 2, price: 1 }, { id: "bright-sun", qty: 1 }], customer });
   assert.equal(r.status, 201);
   const o = await r.json();
-  assert.equal(o.total, 550 * 2 + 500 + 50);
+  assert.equal(o.total, 650 * 2 + 550 + 50);
   assert.match(o.id, /^KH-[A-Z2-7]{10}$/);
   assert.match(o.qr, /^data:image\/png/);
-  assert.match(o.upiUri, /am=1650/);
+  assert.match(o.upiUri, /am=1900/);
 });
 
 test("rejects bad input", async () => {
   for (const body of [
     { items: [], customer },
     { items: [{ id: "bogus", qty: 1 }], customer },
-    { items: [{ id: "dark-250", qty: -1 }], customer },
-    { items: [{ id: "dark-250", qty: 1.5 }], customer },
-    { items: [{ id: "dark-250", qty: 999 }], customer },
-    { items: [{ id: "dark-250", qty: 1 }], customer: { ...customer, phone: "abc" } },
-    { items: [{ id: "dark-250", qty: 1 }], customer: { ...customer, address: "short" } },
+    { items: [{ id: "bright-sun", qty: -1 }], customer },
+    { items: [{ id: "bright-sun", qty: 1.5 }], customer },
+    { items: [{ id: "bright-sun", qty: 999 }], customer },
+    { items: [{ id: "bright-sun", qty: 1 }], customer: { ...customer, phone: "abc" } },
+    { items: [{ id: "bright-sun", qty: 1 }], customer: { ...customer, address: "short" } },
     null,
   ]) assert.equal((await post("/api/orders", body)).status, 400, JSON.stringify(body));
   const bad = await fetch(base + "/api/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{not json" });
   assert.equal(bad.status, 400);
-  const huge = await post("/api/orders", { items: [{ id: "dark-250", qty: 1 }], customer: { ...customer, address: "x".repeat(20000) } });
+  const huge = await post("/api/orders", { items: [{ id: "bright-sun", qty: 1 }], customer: { ...customer, address: "x".repeat(20000) } });
   assert.equal(huge.status, 413);
 });
 
 test("payment confirmation is validated, idempotent, and emails the owner once", async () => {
-  const o = await (await post("/api/orders", { items: [{ id: "dark-250", qty: 1 }], customer })).json();
+  const o = await (await post("/api/orders", { items: [{ id: "bright-sun", qty: 1 }], customer })).json();
   assert.equal((await post(`/api/orders/${o.id}/paid`, { utr: "" })).status, 400);
   assert.equal((await post(`/api/orders/KH-AAAAAAAAAA/paid`, { utr: "123456789012" })).status, 404);
   assert.equal((await post(`/api/orders/..%2F..%2Fetc/paid`, { utr: "123456789012" })).status, 404);
@@ -88,7 +88,7 @@ test("admin listing requires the token", async () => {
 });
 
 test("handles concurrent orders", async () => {
-  const rs = await Promise.all(Array.from({ length: 50 }, () => post("/api/orders", { items: [{ id: "filter-250", qty: 1 }], customer })));
+  const rs = await Promise.all(Array.from({ length: 50 }, () => post("/api/orders", { items: [{ id: "yellow-mellow", qty: 1 }], customer })));
   assert.ok(rs.every((r) => r.status === 201));
   assert.equal(new Set(await Promise.all(rs.map(async (r) => (await r.json()).id))).size, 50);
 });
