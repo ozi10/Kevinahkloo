@@ -18,3 +18,7 @@ create index if not exists orders_created_at_idx on public.orders (created_at de
 -- Customer data: lock the table down. With RLS on and no policies, the public anon key
 -- can read/write nothing. Only the server (service_role key) can access it.
 alter table public.orders enable row level security;
+
+-- Newer Supabase projects don't auto-grant API roles access to new tables.
+-- Only the server's service_role key may touch orders; anon/authenticated get nothing.
+grant select, insert, update, delete on public.orders to service_role;
