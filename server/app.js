@@ -9,10 +9,11 @@ import path from "node:path";
 import { PRODUCTS, byId } from "./catalog.js";
 import { parseOrder, parseUtr } from "./validate.js";
 import { isOrderId } from "./orders.js";
+import { notifyPaymentSubmitted } from "./notify.js";
 
 const fmtINR = (n) => "₹" + n.toLocaleString("en-IN");
 
-export function createApp({ cfg, store, mailer, log }) {
+export function createApp({ cfg, store, mailer, whatsapp = { enabled: false, async send() {} }, log }) {
   const app = express();
   app.disable("x-powered-by");
   if (cfg.trustProxy !== false) app.set("trust proxy", cfg.trustProxy);
@@ -120,26 +121,10 @@ export function createApp({ cfg, store, mailer, log }) {
 
     if (first) {
       log("info", "payment submitted", { id });
-      const text = [
-        `Order ${order.id} — payment reference (UTR): ${utr}`,
-        "",
-        ...order.items.map((l) => `${l.qty} x ${l.name} (${l.size}) - ${fmtINR(l.amount)}`),
-        `Shipping: ${fmtINR(order.shipping)}`,
-        `Total: ${fmtINR(order.total)}`,
-        "",
-        `Name: ${order.customer.name}`,
-        `Phone: ${order.customer.phone}`,
-        `Email: ${order.customer.email || "-"}`,
-        `Address: ${order.customer.address}`,
-      ].join("\n");
-      // Awaited (serverless functions freeze after responding). The order is already stored,
-      // so an email failure is logged but never fails the customer's request.
-      try {
-        await mailer.send({ subject: `New order ${order.id} (${fmtINR(order.total)})`, text, replyTo: order.customer.email || undefined });
-        await store.markNotified(id);
-      } catch (e) {
-        log("error", "order email failed", { id, err: e.message });
-      }
+      // Awaited: serverless functions freeze once the response is sent. The order is already stored.
+      const sent = await notifyPaymentSubmitted({ order, utr, cfg, mailer, whatsapp, log });
+      if (Object.values(sent).some(Boolean)) await store.markNotified(id).catch(() => {});
+      log("info", "notifications", { id, ...sent });
     }
     res.json({ id: order.id, status: order.status });
   });

@@ -2,6 +2,7 @@ import { loadConfig } from "./config.js";
 import { createOrderStore } from "./orders.js";
 import { createSupabaseStore } from "./supabase-store.js";
 import { createMailer } from "./mailer.js";
+import { createWhatsApp } from "./whatsapp.js";
 import { createApp } from "./app.js";
 
 export const log = (level, msg, extra = {}) =>
@@ -15,5 +16,5 @@ export async function build(env = process.env) {
   else if (cfg.isProd) throw new Error("SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required in production");
   else { log("warn", "Supabase not configured: using local file storage"); store = createOrderStore(cfg.dataDir); }
   await store.init();
-  return { cfg, app: createApp({ cfg, store, mailer: createMailer(cfg, log), log }) };
+  return { cfg, app: createApp({ cfg, store, mailer: createMailer(cfg, log), whatsapp: createWhatsApp(cfg, log), log }) };
 }

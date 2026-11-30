@@ -18,6 +18,13 @@ export function loadConfig(env = process.env) {
     orderEmail: env.ORDER_EMAIL || "tameem@kesvinahakloo.com",
     smtpUrl: env.SMTP_URL || "",
     mailFrom: env.MAIL_FROM || "",
+    // WhatsApp Business Cloud API (optional). Needs an approved message template, see README/.env.example.
+    whatsapp: {
+      token: env.WHATSAPP_TOKEN || "",
+      phoneNumberId: env.WHATSAPP_PHONE_NUMBER_ID || "",
+      template: env.WHATSAPP_TEMPLATE || "order_confirmation",
+      lang: env.WHATSAPP_LANG || "en",
+    },
     adminToken: env.ADMIN_TOKEN || "",
     currency: "₹",
     shipping: Number(env.SHIPPING) || 0,

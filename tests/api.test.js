@@ -10,13 +10,15 @@ import { createApp } from "../server/app.js";
 
 let server, base, dir;
 const sent = [];
+const wa = [];
+const PID = "bright-sun";
 
 before(async () => {
   dir = await fs.mkdtemp(path.join(os.tmpdir(), "kh-test-"));
-  const cfg = loadConfig({ DATA_DIR: dir, UPI_ID: "shop@bank", ADMIN_TOKEN: "x".repeat(30), SHIPPING: "50", RATE_LIMIT: "off" });
+  const cfg = loadConfig({ DATA_DIR: dir, UPI_ID: "shop@bank", ADMIN_TOKEN: "x".repeat(30), ORDER_EMAIL: "orders@shop.test", SHIPPING: "50", RATE_LIMIT: "off" });
   const store = createOrderStore(dir);
   await store.init();
-  const app = createApp({ cfg, store, mailer: { async send(m) { sent.push(m); } }, log: () => {} });
+  const app = createApp({ cfg, store, mailer: { async send(m) { sent.push(m); } }, whatsapp: { async send(m) { wa.push(m); } }, log: () => {} });
   await new Promise((r) => (server = app.listen(0, r)));
   base = `http://127.0.0.1:${server.address().port}`;
 });
@@ -66,17 +68,30 @@ test("rejects bad input", async () => {
   assert.equal(huge.status, 413);
 });
 
-test("payment confirmation is validated, idempotent, and emails the owner once", async () => {
-  const o = await (await post("/api/orders", { items: [{ id: "bright-sun", qty: 1 }], customer })).json();
+test("payment confirmation notifies owner + customer by email and customer on WhatsApp, once", async () => {
+  const o = await (await post("/api/orders", { items: [{ id: PID, qty: 1 }], customer })).json();
   assert.equal((await post(`/api/orders/${o.id}/paid`, { utr: "" })).status, 400);
   assert.equal((await post(`/api/orders/KH-AAAAAAAAAA/paid`, { utr: "123456789012" })).status, 404);
   assert.equal((await post(`/api/orders/..%2F..%2Fetc/paid`, { utr: "123456789012" })).status, 404);
-  const before = sent.length;
+  const e0 = sent.length, w0 = wa.length;
   assert.equal((await post(`/api/orders/${o.id}/paid`, { utr: "123456789012" })).status, 200);
-  await post(`/api/orders/${o.id}/paid`, { utr: "999999999999" });
-  await new Promise((r) => setTimeout(r, 50));
-  assert.equal(sent.length, before + 1);
-  assert.match(sent.at(-1).text, /123456789012/);
+  await post(`/api/orders/${o.id}/paid`, { utr: "999999999999" }); // duplicate: must not re-notify
+  assert.equal(sent.length, e0 + 2);
+  const owner = sent.slice(e0).find((m) => m.to === "orders@shop.test");
+  const cust = sent.slice(e0).find((m) => m.to === customer.email);
+  assert.ok(owner && /123456789012/.test(owner.text), "owner email");
+  assert.ok(cust && cust.text.includes(o.id) && cust.text.includes("Asha Rao"), "customer email");
+  assert.equal(wa.length, w0 + 1);
+  assert.equal(wa.at(-1).to, "919876543210");
+  assert.equal(wa.at(-1).orderId, o.id);
+});
+
+test("customer email is required and phone is normalised for WhatsApp", async () => {
+  const { email, ...noEmail } = customer;
+  assert.equal((await post("/api/orders", { items: [{ id: PID, qty: 1 }], customer: noEmail })).status, 400);
+  assert.equal((await post("/api/orders", { items: [{ id: PID, qty: 1 }], customer: { ...customer, email: "nope" } })).status, 400);
+  const r = await post("/api/orders", { items: [{ id: PID, qty: 1 }], customer: { ...customer, phone: "098765 43210" } });
+  assert.equal(r.status, 201);
 });
 
 test("admin listing requires the token", async () => {

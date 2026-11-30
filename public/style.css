@@ -750,3 +750,5 @@ body.open #drawer { transform: none; }
   .hero { min-height: min(88svh, 740px); padding-bottom: 40px; }
   .drawer-head, .drawer-body { padding-inline: 20px; }
 }
+
+.fine{font-size:12px;color:var(--mute);margin:0 0 10px;line-height:1.5}

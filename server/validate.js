@@ -11,6 +11,13 @@ export class ValidationError extends Error {
 const clean = (v, max) =>
   typeof v === "string" ? v.replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, "").trim().slice(0, max) : "";
 
+/** Digits in international format for WhatsApp (assumes India for 10-digit numbers). */
+export function toIntlPhone(digits) {
+  if (digits.length === 10) return "91" + digits;
+  if (digits.length === 11 && digits.startsWith("0")) return "91" + digits.slice(1);
+  return digits;
+}
+
 export const MAX_QTY = 20;
 export const MAX_LINES = 20;
 
@@ -37,12 +44,12 @@ export function parseOrder(body) {
   const digits = phone.replace(/\D/g, "");
   if (!/^[+\d\s()-]+$/.test(phone) || digits.length < 7 || digits.length > 15)
     throw new ValidationError("Please enter a valid phone number", "phone");
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new ValidationError("Please enter a valid email", "email");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new ValidationError("Please enter a valid email so we can send your confirmation", "email");
   if (address.length < 10) throw new ValidationError("Please enter your full delivery address with pincode", "address");
 
   return {
     items: [...qtyById].map(([id, qty]) => ({ id, qty })),
-    customer: { name, phone, email, address },
+    customer: { name, phone, phoneIntl: toIntlPhone(digits), email, address },
   };
 }
 

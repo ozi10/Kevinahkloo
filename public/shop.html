@@ -86,14 +86,15 @@
       <input id="f-phone" name="phone" type="tel" placeholder="+91 98765 43210" autocomplete="tel" required maxlength="20">
     </div>
     <div class="field">
-      <label for="f-email">Email <span class="opt">(optional)</span></label>
-      <input id="f-email" name="email" type="email" placeholder="you@example.com" autocomplete="email" maxlength="254">
+      <label for="f-email">Email</label>
+      <input id="f-email" name="email" type="email" placeholder="you@example.com" autocomplete="email" required maxlength="254">
     </div>
     <div class="field">
       <label for="f-address">Delivery address</label>
       <textarea id="f-address" name="address" rows="3" placeholder="House / street, city, state and pincode" autocomplete="street-address" required minlength="10" maxlength="500"></textarea>
     </div>
     <div class="drawer-foot">
+      <p class="fine">We'll send your order confirmation to this email and to your phone on WhatsApp.</p>
       <div class="total"><span>Total</span><strong class="t2"></strong></div>
       <p class="error hide" id="info-error" role="alert"></p>
       <button class="btn solid">Continue to payment</button>
