@@ -1,0 +1,63 @@
+{
+  "source": "https://www.seycoffee.com",
+  "tokens": {
+    "spacing": {
+      "scale": [1, 7, 12, 14, 20, 22, 25, 30, 40, 60, 80, 120],
+      "base_unit": 10
+    },
+    "typography": {
+      "families": ["GT America Condensed Regular", "GT Super Text Book"],
+      "scale": [
+        { "role": "h1/h2 (section + hero title, uppercase, tracking 2.2px)", "size": "22px", "weight": "400", "family": "GT America Condensed Regular" },
+        { "role": "h3 (uppercase, tracking 2.1px, line-height 20px)", "size": "14px", "weight": "400", "family": "GT America Condensed Regular" },
+        { "role": "nav / buttons / footer labels (uppercase, grey #858585)", "size": "14px", "weight": "400", "family": "GT America Condensed Regular" },
+        { "role": "body (line-height 22px, max-width 328px)", "size": "16px", "weight": "400", "family": "GT Super Text Book" },
+        { "role": "small labels", "size": "12-13px", "weight": "400", "family": "GT America Condensed Regular" }
+      ]
+    },
+    "colors": [
+      { "role": "background", "value": "#FFFFFF" },
+      { "role": "text-primary", "value": "#000000" },
+      { "role": "text-secondary (nav, footer labels)", "value": "#858585" },
+      { "role": "text-on-image", "value": "#FFFFFF" },
+      { "role": "incidental (accessibility widget only, 1.2% area)", "value": "#0000FF" }
+    ],
+    "radius": ["0px (buttons, images)", "50% (accessibility widget only)"],
+    "shadows": [],
+    "image_ratios": [
+      { "usage": "hero (1440x720 rendered)", "ratio": "2:1" },
+      { "usage": "feature / product (676x676 rendered)", "ratio": "1:1" }
+    ],
+    "grid": { "max_width": "1140px (content x=150 to x=1290 in 1440 viewport)", "columns": 2, "gutter": "~137px between text column and 676px image" }
+  },
+  "taste": [
+    {
+      "name": "Product is the only colour",
+      "trigger": "When the brand sells packaging in magenta, teal, orange and green and needs it to read on a screen",
+      "decision": "Chose a pure white, black and one grey (#858585) interface with zero accent colour over a branded accent palette, so the product photos carry all the chroma",
+      "reason": "A reader scanning for the coffee sees colour only where the coffee is; chrome that competes would dilute the one thing for sale",
+      "evidence": ["backgroundColors: #FFFFFF 98.8% area", "text colours only #000, #858585, #FFF", "only blue #0000FF is the 1.2% accessibility widget, not brand", "no shadows, no radius on buttons or images"]
+    },
+    {
+      "name": "Two typefaces, one weight",
+      "trigger": "When the page needs hierarchy between labels, headings and reading text without bold weights",
+      "decision": "Chose role-split by family, case and tracking (condensed grotesque uppercase vs book serif sentence case) over weight and size jumps",
+      "reason": "Readers separate 'where am I / what do I do' from 'what do I read' instantly because the two voices look different, so nothing needs to shout",
+      "evidence": ["all 37 sampled weights are 400", "GT America Condensed 14px/22px uppercase, letter-spacing 2.1-2.2px", "GT Super Text 16px/22px, max-width 328px (about 38 characters per line)", "only 4 sizes dominate: 14, 16, 12, 22px"]
+    },
+    {
+      "name": "Full-bleed photo, text pinned to the grid",
+      "trigger": "When the hero photo is busy (dark cherries, leaves, a hand) and text must stay legible",
+      "decision": "Chose a dimmed full-width 2:1 photo with a small left-aligned text block on the 150px content edge over a centred headline with a large CTA",
+      "reason": "The image shows the origin work (a picker's hand on the branch) and stays the subject; the copy aligns to the same left edge as the logo so the eye has one vertical line",
+      "evidence": ["hero 1440x720, begins at y=120 below a 120px white nav", "heading 22px white, body 16px white, text block x=150", "ghost button about 144x40, 1px white border, 14px uppercase, no fill, no radius", "same x=150 edge as logo, nav and footer"]
+    },
+    {
+      "name": "Air instead of cards",
+      "trigger": "When grouping an approach statement, a subscription offer and a spotlight product",
+      "decision": "Chose 80-120px vertical gaps, one hairline rule and alternating text/image halves over cards, boxes and section background colours",
+      "reason": "Large pauses make each block read as one idea, and the page can be scanned in three beats on a long scroll",
+      "evidence": ["section margin-bottom 80px; section gaps 120px", "footer margin-top 120px, padding 40px/60px", "cards: [] in DOM, one 1px grey divider before the first feature", "676x676 image beside a 328px text column, image side alternates right then left"]
+    }
+  ]
+}

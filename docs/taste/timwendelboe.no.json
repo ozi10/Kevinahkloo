@@ -1,0 +1,68 @@
+{
+  "source": "https://timwendelboe.no",
+  "tokens": {
+    "spacing": {
+      "scale": [3, 5, 10, 12, 14, 15, 20, 25, 30, 40, 60, 80],
+      "base_unit": 5
+    },
+    "typography": {
+      "families": ["FedraSerifA-MediumTF", "Fedra Sans L", "Instrument Sans"],
+      "scale": [
+        { "role": "hero-h1", "size": "64px", "weight": "400", "family": "FedraSerifA-MediumTF", "line_height": "70.4px" },
+        { "role": "section-h2", "size": "32px", "weight": "400", "family": "FedraSerifA-MediumTF", "line_height": "40px" },
+        { "role": "card-title", "size": "24px", "weight": "400", "family": "FedraSerifA-MediumTF" },
+        { "role": "hero-subtext", "size": "22px", "weight": "400", "family": "Fedra Sans L" },
+        { "role": "body", "size": "16px", "weight": "400", "family": "Fedra Sans L", "line_height": "24px" },
+        { "role": "ui-meta (nav, price, announcement)", "size": "14px", "weight": "400", "family": "Fedra Sans L" },
+        { "role": "caption", "size": "12px", "weight": "400", "family": "Fedra Sans L" }
+      ]
+    },
+    "colors": [
+      { "role": "page-background (warm cream)", "value": "#F6EDE7" },
+      { "role": "tile-and-card-surface (warm sand)", "value": "#E4DAD0" },
+      { "role": "text-primary, footer and announcement-bar background (deep green)", "value": "#24352E" },
+      { "role": "hero-image-ground (near black, with rgba(0,0,0,0.15) overlay)", "value": "#000000" },
+      { "role": "hero text, nav bar, hero CTA fill", "value": "#FFFFFF" },
+      { "role": "minor neutral surface", "value": "#F4F4F4" }
+    ],
+    "radius": ["0px (buttons, cards, tiles)", "4px (3 elements)", "40px (carousel arrow buttons, 4 elements)"],
+    "shadows": ["none perceivable; only rgba(0,0,0,0) 0px 6px 7px -3px, transparent"],
+    "image_ratios": [
+      { "usage": "hero (full bleed, 1440x~820 below 80px nav)", "ratio": "~16:9" },
+      { "usage": "product tile (bag on sand), ~257x321", "ratio": "~4:5" },
+      { "usage": "subscription card photo, ~403x303", "ratio": "~4:3" },
+      { "usage": "farm portrait, ~257x310", "ratio": "~4:5" }
+    ],
+    "grid": { "max_width": "none (fluid 1440 container, ~56px side gutters)", "columns": 3, "gutter": "60px", "note": "3-col subscription grid with 403px columns; 4-col carousel for products and farms at ~358px pitch" }
+  },
+  "taste": [
+    {
+      "name": "Aerial farm as full-bleed hero, text pinned bottom-left",
+      "trigger": "When the first screen had to sell seasonal coffees from remote farms",
+      "decision": "Chose a full-bleed dark aerial drone shot of the farm with a 64px serif headline low on the left over a bag shot or a split text and image layout",
+      "reason": "The farm itself is the proof of origin, and a left-bottom text block leaves the red-roofed buildings at centre uncovered",
+      "evidence": ["hero ~1440x820 under an 80px white nav and 35px #24352E announcement bar", "h1 64px/70.4px FedraSerifA-MediumTF white", "text block starts x=102px, CTA white square-cornered button", "rgba(0,0,0,0.15) overlay"]
+    },
+    {
+      "name": "Two-colour restraint: cream ground, one deep green for everything",
+      "trigger": "When choosing a palette for a product whose own photography and bag labels carry the colour",
+      "decision": "Chose warm cream #F6EDE7 plus a single green-black #24352E for all text, bars and footer over a brand accent colour",
+      "reason": "Photos and coloured bag labels (purple, yellow) become the only saturated items on the page, so they read as the content",
+      "evidence": ["#24352E is the text colour on 51 elements and the footer and top bar fill", "#F6EDE7 covers 33.5% of the page, #E4DAD0 ~15%", "no accent hex in accentCandidates beyond green, white, black", "no visible shadows, radii 0px on buttons and cards"]
+    },
+    {
+      "name": "Single serif display face carries all headings; one weight everywhere",
+      "trigger": "When heading hierarchy had to read without bold weights or colour",
+      "decision": "Chose a sturdy medium-weight serif (Fedra Serif A) for h1/h2/card titles with a Fedra Sans body, all at weight 400, over a weight-contrasted single sans",
+      "reason": "The serif gives the page a printed, label-like voice while the sans keeps 14px prices and bullets legible",
+      "evidence": ["weightDistribution: 400 on 71 of 71 nodes", "sizes 64 / 32 / 24 / 22 / 16 / 14 / 12 only", "h2 32px/40px with 14px bottom margin", "body 16px/24px (1.5)"]
+    },
+    {
+      "name": "Flat tiles with generous gutters instead of boxed, shadowed cards",
+      "trigger": "When listing products and subscriptions that need to be compared side by side",
+      "decision": "Chose flat sand-coloured tiles (#E4DAD0) with 60px column gaps and left-aligned bulleted copy over bordered or shadowed product cards",
+      "reason": "Identical tile proportions let the eye compare bags and plans quickly without borders competing with the photos",
+      "evidence": ["product tile ~257x321 (~4:5), centred 14px name and grey price below", "subscription grid 3 x 403px, gap 60px", "farm tiles reuse the ~4:5 ratio", "no perceivable shadow", "radius 0px on tiles; 40px only on carousel arrows"]
+    }
+  ]
+}

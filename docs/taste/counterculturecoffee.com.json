@@ -1,0 +1,75 @@
+{
+  "source": "https://counterculturecoffee.com",
+  "tokens": {
+    "spacing": {
+      "scale": [4, 8, 12, 16, 24, 32, 40, 48],
+      "base_unit": 4
+    },
+    "typography": {
+      "families": ["founders-grotesk (regular/medium/semibold)", "eiko-light (italic display serif, accents)"],
+      "scale": [
+        { "role": "hero-h1", "size": "62px", "weight": "600", "family": "founders-grotesk-semibold", "line_height": "74.4px" },
+        { "role": "h1/h2", "size": "48px", "weight": "600", "family": "founders-grotesk-semibold", "line_height": "48px / 50.4px", "letter_spacing": "-0.48px (h2)" },
+        { "role": "stat-line", "size": "36px", "weight": "500", "family": "founders-grotesk" },
+        { "role": "h3", "size": "30px", "weight": "600", "family": "founders-grotesk-semibold", "line_height": "33px" },
+        { "role": "h4", "size": "20px", "weight": "600", "family": "founders-grotesk-semibold", "line_height": "28px" },
+        { "role": "body-large", "size": "18px", "weight": "400", "family": "founders-grotesk-regular" },
+        { "role": "body/nav/button", "size": "16px", "weight": "400", "family": "founders-grotesk-regular" },
+        { "role": "button-cta", "size": "16px", "weight": "600", "family": "founders-grotesk-semibold", "letter_spacing": "0.8px", "text_transform": "uppercase" },
+        { "role": "small", "size": "14px", "weight": "400", "family": "founders-grotesk-regular" },
+        { "role": "product-tagline", "size": "~20px", "weight": "300", "family": "eiko-light", "style": "italic" }
+      ]
+    },
+    "colors": [
+      { "role": "nav-and-footer-background / link / rating-star", "value": "#000F8F" },
+      { "role": "announcement-bar / product image block", "value": "#8D93D9" },
+      { "role": "shop-section-background", "value": "#FBC8B3" },
+      { "role": "text-primary / primary button", "value": "#000000" },
+      { "role": "text-on-dark / light surface", "value": "#FFFFFF" },
+      { "role": "hero-cta-text (purple)", "value": "#954F8D" },
+      { "role": "values-section-background (approx from screenshot)", "value": "~#B08ABB" },
+      { "role": "footer-subscribe-button (approx from screenshot)", "value": "~#3B28C4" },
+      { "role": "minor swatches (under 2% area each)", "value": "#BBE590, #CFABF2, #EAE86E, #F58320" }
+    ],
+    "radius": ["9999px (buttons, pills, 39 uses)", "10px", "6px", "48px", "14px", "4px", "0px (product card and image block, square)"],
+    "shadows": ["none perceptible (only rgb(0,15,143) 0 0 0 0 resets, 26 uses)"],
+    "image_ratios": [
+      { "usage": "hero (full-bleed photo, 1440x~654 in viewport)", "ratio": "~2.2:1" },
+      { "usage": "product image block (477x361 rendered)", "ratio": "~4:3" },
+      { "usage": "feature tiles", "ratio": "1:1 (308px)" },
+      { "usage": "nav thumbnails", "ratio": "1:1 (45px)" },
+      { "usage": "banner image", "ratio": "2.12:1 (324px)" }
+    ],
+    "grid": { "max_width": "none (full-bleed 1440px)", "columns": 4, "gutter": "0px", "note": "4 x 360px tracks; shop section is a 2-column 50/50 split divided by a 1px black rule at x=720; footer padding 32px 80px; section gap measured 146px" }
+  },
+  "taste": [
+    {
+      "name": "One Saturated Blue Frame, Flat Pastel Fields",
+      "trigger": "When choosing a color system for a coffee retailer on a page where the category default is brown, cream and kraft paper",
+      "decision": "Chose a single electric ultramarine (#000F8F) for nav and footer, with flat pastel blocks (#8D93D9, #FBC8B3, ~#B08ABB) as section floors, over earthy neutrals and tonal browns",
+      "reason": "Readers see dozens of brown-and-cream coffee sites; a blue frame plus peach and lavender fields is recognisable in a thumbnail and tells them this roaster has a point of view, while black text on every pastel keeps contrast high",
+      "evidence": ["#000F8F nav 77px tall and footer", "#FBC8B3 covers 27.2% of area, #8D93D9 20.5%", "text is #000 on pastels (224 uses) and #FFF on blue (68 uses)", "no gradients or shadows"]
+    },
+    {
+      "name": "Hard-Edged Containers, Fully Round Controls",
+      "trigger": "When styling a product card and its call to action inside a flat color field",
+      "decision": "Chose a square 1px black-outlined card and flat image block with 0px radius, paired with 9999px pill buttons, over uniformly rounded cards with soft drop shadows",
+      "reason": "Depth comes from outline and color, so nothing floats and the only soft shapes on the page are the things you press; the pill reads as the action without needing a shadow or an accent color",
+      "evidence": ["card 477px wide with 1px black border, 24px inner padding", "image block 361px tall, #8D93D9, square corners", "ADD TO CART pill ~52px tall, black, full card width, 9999px radius", "26 shadow declarations all zero-offset, zero-blur", "1px black divider at x=720 splitting the shop section"]
+    },
+    {
+      "name": "Grotesk Workhorse With One Serif Italic Aside",
+      "trigger": "When a retailer needs both dense commerce text (prices, nav, footers) and a human voice for product descriptions",
+      "decision": "Chose one grotesk family (founders-grotesk) in regular, medium and semibold for almost every role, plus a light italic serif (eiko-light) used only for short product taglines, over a display-and-body pairing used across headings",
+      "reason": "Commerce text stays quick to scan at 16px, while the italic line under 'Single Origin Series' reads as a spoken aside rather than another label",
+      "evidence": ["founders-grotesk-* on ~1570 text nodes vs eiko-light on 25", "sizes 16/18/20/30/36/48/62px with 16px most common (117)", "hero 62px on 74.4px line-height (1.2)", "h2 letter-spacing -0.48px", "buttons 16px uppercase +0.8px tracking, nav 16px uppercase"]
+    },
+    {
+      "name": "Full-Bleed Photo Hero, Zero Overlay Chrome",
+      "trigger": "When opening the home page of a seasonal campaign while the nav and promo bar already carry 114px of colored chrome",
+      "decision": "Chose an edge-to-edge 1440px lifestyle photo with a left-aligned 62px white headline and one white pill CTA over a split layout, a tinted overlay card or a product shot",
+      "reason": "The photo of hands passing a gift sets the mood in one glance; the dark left side of the image gives the white text its own contrast so no box or scrim is needed",
+      "evidence": ["hero spans x=0 to 1440, y=114 to ~768", "headline at x=72, 3 lines at 74.4px", "CTA pill white, 108px text inset, ~54px tall, purple #954F8D label", "trust strip of 4 items follows in 4 x 360px columns with no borders"]
+    }
+  ]
+}
