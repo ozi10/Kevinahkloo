@@ -3,3 +3,6 @@ data
 .env
 *.log
 .DS_Store
+
+# Hallmark working files (screenshots, records)
+.hallmark/

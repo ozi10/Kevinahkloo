@@ -752,3 +752,52 @@ body.open #drawer { transform: none; }
 }
 
 .fine{font-size:12px;color:var(--mute);margin:0 0 10px;line-height:1.5}
+
+/* ===== Landing polish (scoped to .onhero; the shop keeps its own styling) ===== */
+/* Sentence-case labels instead of uppercase tracked caps */
+.onhero .label,
+.onhero .eyebrow,
+.onhero header nav {
+  text-transform: none;
+}
+.onhero .label { font-size: 13px; letter-spacing: .01em; }
+.onhero .eyebrow { font-size: 14px; letter-spacing: .02em; }
+.onhero header nav { font-size: 14px; letter-spacing: 0; gap: 28px; }
+
+/* Controls: radius by size, not full pills; sentence case */
+.onhero .btn,
+.onhero .nav-cta {
+  border-radius: 10px;
+  text-transform: none;
+  letter-spacing: .01em;
+  font-size: 14px;
+}
+.onhero .btn { padding: 12px 22px; }
+.onhero .nav-cta { padding: 8px 16px; }
+
+/* Header: solid surface once scrolled, no frosted glass */
+.onhero header.scrolled {
+  background: var(--bg);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* Photos stay still on hover */
+.onhero .gallery img { transition: none; }
+.onhero .gallery figure:hover img { transform: none; }
+
+/* Hero: balanced lines (no lone "Cup."), calmer text area */
+.onhero .hero h1 { max-width: 16ch; text-wrap: balance; }
+.onhero .hero p { max-width: 44ch; text-wrap: balance; }
+.onhero .hero::before {
+  background: linear-gradient(
+    to bottom,
+    rgba(16, 12, 9, 0.38) 0%,
+    rgba(16, 12, 9, 0.04) 30%,
+    rgba(16, 12, 9, 0.38) 54%,
+    rgba(16, 12, 9, 0.86) 100%
+  );
+}
+
+.onhero .split h2, .onhero .band h2 { text-wrap: balance; }
+.onhero .nb { white-space: nowrap; }
