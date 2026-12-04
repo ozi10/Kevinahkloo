@@ -50,7 +50,7 @@ h1, h2, h3 { font-weight: 600; }
 .row-btns { display: flex; flex-wrap: wrap; gap: var(--s-sm); }
 
 /* ---------- Navigation ---------- */
-.nav { background: var(--canvas); }
+.nav { position: sticky; top: 0; z-index: 300; background: var(--canvas); border-bottom: 1px solid var(--hairline); }
 .nav-in { height: 84px; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--s-md); }
 .nav-left, .nav-right { display: flex; align-items: center; gap: var(--s-xs); }
 .nav-right { justify-content: flex-end; }
@@ -70,7 +70,7 @@ h1, h2, h3 { font-weight: 600; }
 .dark .statement-line { color: var(--on-primary); }
 
 /* Media hero: the aerial photograph as the full-width dark frame */
-.media-hero { position: relative; background: var(--surface-dark); color: var(--on-primary); min-height: min(86vh, 760px); display: grid; align-content: center; justify-items: center; text-align: center; padding: var(--section) var(--s-lg); overflow: hidden; }
+.media-hero { position: relative; background: var(--surface-dark); color: var(--on-primary); min-height: min(86svh, 760px); display: grid; align-content: center; justify-items: center; text-align: center; padding: var(--section) var(--s-lg); overflow: hidden; }
 .media-hero img.photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 72%; }
 .media-hero::before { content: ""; position: absolute; inset: 0; z-index: 1; background: var(--scrim); }
 .media-hero > *:not(img) { position: relative; z-index: 2; }
@@ -146,15 +146,15 @@ h1, h2, h3 { font-weight: 600; }
 
 /* ---------- Cart drawer ---------- */
 #overlay { position: fixed; inset: 0; z-index: 400; background: var(--scrim); opacity: 0; pointer-events: none; transition: opacity .25s ease; }
-#drawer { position: fixed; top: 0; right: 0; z-index: 401; width: min(480px, 100%); height: 100%; display: flex; flex-direction: column; overflow-y: auto; background: var(--canvas); border-left: 1px solid var(--hairline); transform: translateX(100%); transition: transform .35s cubic-bezier(.22, 1, .36, 1); }
+#drawer { position: fixed; top: 0; right: 0; z-index: 401; width: min(480px, 100%); height: 100%; display: flex; flex-direction: column; overflow: hidden; background: var(--canvas); border-left: 1px solid var(--hairline); transform: translateX(100%); transition: transform .35s cubic-bezier(.22, 1, .36, 1); }
 body.open #overlay { opacity: 1; pointer-events: auto; }
 body.open #drawer { transform: none; }
 #drawer[inert] { visibility: hidden; }
-.drawer-head { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; padding: var(--s-lg) var(--s-xl); background: var(--canvas); border-bottom: 1px solid var(--hairline); }
+.drawer-head { flex: none; display: flex; justify-content: space-between; align-items: center; padding: var(--s-lg) var(--s-xl); background: var(--canvas); border-bottom: 1px solid var(--hairline); }
 .drawer-head h2 { font: 700 26px/31px var(--sans); }
 .close-btn { width: 36px; height: 36px; display: inline-grid; place-items: center; border: 1px solid var(--surface-strong); border-radius: var(--r-sm); background: var(--surface-card); color: var(--charcoal); font-size: 20px; line-height: 1; cursor: pointer; }
 .close-btn:hover { background: var(--surface-strong); }
-.drawer-body { display: flex; flex-direction: column; flex: 1; padding: var(--s-lg) var(--s-xl) var(--s-xl); }
+.drawer-body { display: flex; flex-direction: column; flex: 1; min-height: 0; overflow-y: auto; padding: var(--s-lg) var(--s-xl) var(--s-xl); }
 .drawer-foot { margin-top: auto; padding-top: var(--s-lg); }
 .line { display: flex; justify-content: space-between; align-items: center; gap: var(--s-md); padding: var(--s-md) 0; border-bottom: 1px solid var(--hairline); }
 .line-info strong { display: block; font: 700 16px/21px var(--sans); }
@@ -172,7 +172,6 @@ body.open #drawer { transform: none; }
 .field label { display: block; margin-bottom: var(--s-xs); font: 600 13px/20px var(--sans); letter-spacing: 0.13px; color: var(--charcoal); }
 .field input, .field textarea { width: 100%; padding: 10px 16px; border: 1px solid var(--surface-strong); border-radius: var(--r-sm); background: var(--surface-card); color: var(--ink); font: 400 15px/22px var(--sans); }
 .field input::placeholder, .field textarea::placeholder { color: var(--ink-subtle); }
-.field input:focus, .field textarea:focus { border-color: var(--ink); }
 .fine { margin-bottom: var(--s-sm); font: 400 11px/16.5px var(--sans); letter-spacing: 0.2px; color: var(--ink-muted); }
 .error { margin: var(--s-xs) 0 var(--s-sm); font: 400 13px/20px var(--sans); letter-spacing: 0.13px; color: var(--error); }
 #pay { text-align: center; }
@@ -218,11 +217,61 @@ body.open #drawer { transform: none; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 
-/* ---------- Scroll motion (only when scroll.js ran and motion is allowed) ---------- */
-html.js [data-reveal] { opacity: 0; transform: translateY(28px); transition: opacity .9s cubic-bezier(.22, 1, .36, 1), transform .9s cubic-bezier(.22, 1, .36, 1); transition-delay: var(--d, 0ms); will-change: opacity, transform; }
+/* ---------- Motion (Hallmark craft.md § 5 and scroll-choreography.md) ----------
+   Base CSS is the finished page. Motion is added on top, transform and opacity only,
+   and never under prefers-reduced-motion. */
+:root { --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --dur-long: 420ms; }
+
+/* 1. Hero headline: one settle on load, 8px rise + fade, from an already-visible default */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-in { animation: hero-in 640ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 80ms); }
+  @keyframes hero-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+}
+
+/* 2. Scroll-linked reveals: scrubbed by scroll position, so they replay on every pass, up or down.
+   One family only: elements fade up and photographs settle as they enter the viewport. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-reveal] { animation: rv linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
+    [data-reveal]:nth-child(2) { animation-range: entry 8% entry 68%; }
+    [data-reveal]:nth-child(3) { animation-range: entry 16% entry 76%; }
+    /* the photo follows its figure's timeline: its clipping wrapper (overflow: hidden) would otherwise be the scrollport */
+    [data-reveal="img"] { view-timeline: --img block; }
+    [data-reveal="img"] img { animation: settle linear both; animation-timeline: --img; animation-range: entry 0% cover 45%; }
+    @keyframes rv { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+    @keyframes settle { from { transform: scale(1.08); } to { transform: scale(1); } }
+  }
+}
+
+/* 3. Fallback for browsers without scroll-linked animation: scroll.js adds .js and toggles .in as items
+      enter and leave the viewport, so it still replays. Hidden only under .js; no script = finished page. */
+html.js [data-reveal] { opacity: 0; transform: translateY(24px); transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out); }
 html.js [data-reveal].in { opacity: 1; transform: none; }
-html.js [data-reveal="img"] img { transform: scale(1.1); transition: transform 1.6s cubic-bezier(.22, 1, .36, 1); transition-delay: var(--d, 0ms); }
-html.js [data-reveal="img"].in img { transform: scale(1); }
-html.js .media-hero img.photo { transform: scale(1.12) translate3d(0, var(--py, 0px), 0); will-change: transform; }
-.nav { position: sticky; top: 0; z-index: 300; transition: border-color .3s ease; border-bottom: 1px solid transparent; }
-.nav.scrolled { border-bottom-color: var(--hairline); }
+html.js [data-reveal="img"] img { transform: scale(1.06); transition: transform 700ms var(--ease-out); }
+html.js [data-reveal="img"].in img { transform: none; }
+@media (prefers-reduced-motion: reduce) { html.js [data-reveal], html.js [data-reveal] img { opacity: 1 !important; transform: none !important; transition: none !important; } }
+
+/* ---------- Accessibility and polish (from the slop check) ---------- */
+/* Focus rings must read against what they sit on: ivory on dark bands, the footer and over the hero photo */
+.footer :focus-visible, .media-hero :focus-visible, .dark :focus-visible { outline-color: var(--on-primary); }
+.field input:focus-visible, .field textarea:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+/* Pressed states */
+.btn:active, .button:active { background: var(--hairline-strong); border-color: var(--hairline-strong); }
+.btn--primary:active, .btn.solid:active:not(:disabled) { background: var(--control-dark); border-color: var(--control-dark); }
+.btn--light:active { background: var(--hairline); border-color: var(--hairline); }
+.btn--graphite:active { background: var(--hairline-dark); border-color: var(--hairline-dark); }
+.pill:active { background: var(--hairline); }
+.pill--solid:active { background: var(--control-dark); }
+.close-btn:active, .qty button:active { background: var(--hairline); }
+/* Line breaks: balanced heads, tidy ends on body copy */
+h1, h2, h3, .statement-line, .media-hero h2 { text-wrap: balance; }
+p, .desc { text-wrap: pretty; }
+/* Touch screens: larger hit areas (the system's 36px / 28px controls stay on desktop) */
+@media (pointer: coarse) {
+  .btn { min-height: 44px; }
+  .pill { height: 36px; }
+  .close-btn { width: 44px; height: 44px; }
+  .qty button { width: 40px; height: 40px; }
+  #grid .card .btn { min-height: 44px; }
+  .footer .rows a { min-height: 52px; }
+}
