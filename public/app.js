@@ -30,7 +30,7 @@ function el(tag, props = {}, ...kids) {
 
 function renderGrid() {
   $("#grid").replaceChildren(...PRODUCTS.map((p) =>
-    el("article", { class: "card" },
+    el("article", { class: p.soldOut ? "card sold-out" : "card" },
       ...(p.img ? [el("div", { class: "card-media" }, el("img", { src: encodeURI(p.img), alt: `${p.name} ${p.size}`, loading: "lazy" }))] : []),
       el("div", { class: "card-top" },
         el("span", { class: "card-meta" }, p.meta),
@@ -42,7 +42,9 @@ function renderGrid() {
       ),
       el("div", { class: "row" },
         el("span", { class: "price" }, fmt(p.price)),
-        el("button", { class: "btn", type: "button", data: { add: p.id }, "aria-label": `Add ${p.name} ${p.size} to cart` }, "Add to cart")
+        p.soldOut
+          ? el("button", { class: "btn", type: "button", disabled: "", "aria-label": `${p.name} ${p.size}: sold out` }, "Sold out")
+          : el("button", { class: "btn", type: "button", data: { add: p.id }, "aria-label": `Add to cart: ${p.name} ${p.size}` }, "Add to cart")
       )
     )
   ));
@@ -59,7 +61,7 @@ function render() {
   $("#lines").replaceChildren(...(ids.length ? ids.map((id) => {
     const p = find(id);
     return el("div", { class: "line" },
-      el("div", { class: "line-info" }, el("strong", {}, p.name), el("small", {}, `${p.size} · ${fmt(p.price)}`)),
+      el("div", { class: "line-info" }, el("strong", {}, p.name), el("small", {}, p.soldOut ? `${p.size} · sold out: remove it to continue` : `${p.size} · ${fmt(p.price)}`)),
       el("div", { class: "qty" },
         el("button", { type: "button", data: { dec: id }, "aria-label": `Decrease ${p.name} ${p.size}` }, "−"),
         el("span", { "aria-live": "polite" }, String(cart[id])),
@@ -67,7 +69,7 @@ function render() {
   }) : [el("div", { class: "empty" }, "Your cart is empty.")]));
   $("#total").textContent = fmt(total());
   document.querySelectorAll(".t2").forEach((e) => (e.textContent = fmt(total())));
-  $("#toCheckout").disabled = !ids.length;
+  $("#toCheckout").disabled = !ids.length || ids.some((id) => find(id)?.soldOut);
   save();
 }
 
@@ -98,7 +100,7 @@ document.addEventListener("click", (e) => {
   if (!t) return;
   const d = t.dataset;
   if (d.add) { cart[d.add] = Math.min(MAX_QTY, (cart[d.add] || 0) + 1); render(); open("cart"); }
-  if (d.inc) { cart[d.inc] = Math.min(MAX_QTY, cart[d.inc] + 1); render(); }
+  if (d.inc && !find(d.inc)?.soldOut) { cart[d.inc] = Math.min(MAX_QTY, cart[d.inc] + 1); render(); }
   if (d.dec) { if (--cart[d.dec] <= 0) delete cart[d.dec]; render(); }
   if (d.to) step(d.to);
 });

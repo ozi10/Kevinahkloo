@@ -8,7 +8,8 @@ export function createWhatsApp(cfg, log) {
   }
   return {
     enabled: true,
-    async send({ to, name, orderId, total }) {
+    /** Default: the order-received template with {{1}} name, {{2}} order id, {{3}} total. Status messages pass their own template and params. */
+    async send({ to, name, orderId, total, template: tpl, params }) {
       const res = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(phoneNumberId)}/messages`, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
@@ -18,9 +19,9 @@ export function createWhatsApp(cfg, log) {
           to,
           type: "template",
           template: {
-            name: template,
+            name: tpl || template,
             language: { code: lang },
-            components: [{ type: "body", parameters: [name, orderId, total].map((text) => ({ type: "text", text: String(text) })) }],
+            components: [{ type: "body", parameters: (params || [name, orderId, total]).map((text) => ({ type: "text", text: String(text) })) }],
           },
         }),
       });

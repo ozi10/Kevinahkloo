@@ -100,6 +100,38 @@ export function createOrderStore(dir) {
     async markNotified(id) {
       await this.update(id, (o) => ({ ...o, notifiedAt: new Date().toISOString() }));
     },
+    /** Conditional status change: only when the order is currently in one of `from`. Returns the order, or null if not found / not in `from`. */
+    async setStatus(id, to, { from, extra = {} }) {
+      const now = new Date().toISOString();
+      let changed = false;
+      const order = await this.update(id, (o) => {
+        if (!from.includes(o.status)) return null;
+        changed = true;
+        return { ...o, status: to, ...extra, [`${to}At`]: now };
+      });
+      return changed ? order : null;
+    },
+
+    // ---- product availability (data/availability.json: { "<product id>": false } means sold out)
+    async getAvailability() {
+      try {
+        return { map: JSON.parse(await fs.readFile(path.join(dir, "availability.json"), "utf8")), ready: true };
+      } catch (e) {
+        if (e.code === "ENOENT") return { map: {}, ready: true };
+        throw e;
+      }
+    },
+    async setAvailable(id, available) {
+      return withLock("availability", async () => {
+        const { map } = await this.getAvailability();
+        map[id] = !!available;
+        const f = path.join(dir, "availability.json"), tmp = f + "." + crypto.randomBytes(4).toString("hex") + ".tmp";
+        await fs.mkdir(dir, { recursive: true });
+        await fs.writeFile(tmp, JSON.stringify(map, null, 2));
+        await fs.rename(tmp, f);
+        return map;
+      });
+    },
     async list(limit = 200) {
       const names = (await fs.readdir(ordersDir)).filter((n) => n.endsWith(".json"));
       const orders = [];

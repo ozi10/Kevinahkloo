@@ -1,7 +1,18 @@
 import path from "node:path";
+import { isHash, fingerprint, plainFingerprint, MIN_PASSWORD } from "./auth.js";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+
+function parseAdmins(env) {
+  const raw = [];
+  if (env.ADMIN_EMAIL) raw.push({ email: env.ADMIN_EMAIL, hash: env.ADMIN_PASSWORD_HASH, password: env.ADMIN_PASSWORD });
+  if (env.ADMIN_USERS) {
+    try { for (const u of JSON.parse(env.ADMIN_USERS)) raw.push(u); }
+    catch { raw.push({ email: "ADMIN_USERS is not valid JSON" }); }
+  }
+  return raw.map((u) => ({ email: String(u.email || "").trim().toLowerCase(), hash: String(u.hash || "").trim(), plain: typeof u.password === "string" ? u.password : "" }));
+}
 
 export function loadConfig(env = process.env) {
   const isProd = env.NODE_ENV === "production";
@@ -24,17 +35,44 @@ export function loadConfig(env = process.env) {
       phoneNumberId: env.WHATSAPP_PHONE_NUMBER_ID || "",
       template: env.WHATSAPP_TEMPLATE || "order_confirmation",
       lang: env.WHATSAPP_LANG || "en",
+      // Optional templates for status messages. Without one, that WhatsApp message is skipped (email still goes).
+      confirmedTemplate: env.WHATSAPP_TEMPLATE_CONFIRMED || "",   // {{1}} name, {{2}} order id
+      shippedTemplate: env.WHATSAPP_TEMPLATE_SHIPPED || "",       // {{1}} name, {{2}} order id, {{3}} tracking note
     },
-    adminToken: env.ADMIN_TOKEN || "",
+    // Owner admin sign-in (email + password). Several owners: ADMIN_USERS='[{"email":"a@b.co","hash":"scrypt$..."}]'
+    admin: {
+      users: parseAdmins(env),
+      sessionSecret: env.SESSION_SECRET || "",
+      sessionMs: (Number(env.ADMIN_SESSION_HOURS) || 12) * 3600_000,
+    },
     currency: "₹",
     shipping: Number(env.SHIPPING) || 0,
     rateLimit: { enabled: env.RATE_LIMIT !== "off" },
   };
 
+  // A mistake in the admin settings must never take the shop down: it only switches the admin page off,
+  // and the reason is logged at startup (and kept in cfg.adminProblems).
+  cfg.adminProblems = [];
+  cfg.adminWarnings = [];
+  const secret = cfg.admin.sessionSecret;
+  if (cfg.admin.users.length && secret.length < 32) cfg.adminProblems.push("SESSION_SECRET (32+ random characters) is required when admin sign-in is configured");
+  for (const u of cfg.admin.users) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(u.email)) { cfg.adminProblems.push(`admin email "${u.email}" is not a valid email`); continue; }
+    if (u.hash) {
+      if (!isHash(u.hash)) cfg.adminProblems.push(`the password hash for ${u.email} is not valid: create it with  node scripts/admin-password.mjs  (or use ADMIN_PASSWORD for a plain password)`);
+      else if (u.plain) cfg.adminWarnings.push(`${u.email}: ADMIN_PASSWORD is ignored because a password hash is also set`);
+      u.fp = fingerprint(u.hash); u.plain = "";
+    } else if (u.plain) {
+      if (u.plain.length < MIN_PASSWORD) cfg.adminProblems.push(`the admin password for ${u.email} must be at least ${MIN_PASSWORD} characters`);
+      else if (u.plain.length > 200) cfg.adminProblems.push(`the admin password for ${u.email} is longer than 200 characters`);
+      else if (secret.length >= 32) u.fp = plainFingerprint(u.plain, secret); // its hash is made at startup (server/create.js)
+    } else cfg.adminProblems.push(`no password is set for ${u.email}: set ADMIN_PASSWORD (or ADMIN_PASSWORD_HASH)`);
+  }
+  if (cfg.adminProblems.length) cfg.admin.users = [];
+  cfg.adminEnabled = cfg.admin.users.length > 0;
   const problems = [];
   if (isProd) {
     if (!cfg.upiId || cfg.upiId === "yourname@bank") problems.push("UPI_ID must be set to your real UPI ID");
-    if (cfg.adminToken && cfg.adminToken.length < 24) problems.push("ADMIN_TOKEN must be at least 24 characters");
   } else if (!cfg.upiId) {
     cfg.upiId = "yourname@bank";
   }
