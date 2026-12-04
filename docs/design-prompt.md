@@ -9,7 +9,7 @@ Audience: Indian coffee buyers (gifting and home brewers), ordering by UPI. Most
 
 Pages: Home (hero, estate story + facts, photo gallery, coffee, award, closing CTA) and Shop (product grid, cart drawer, checkout, UPI QR payment, confirmation).
 
-Real assets: aerial estate photo, hands holding red cherries, hand-picking, cherries drying on patio, award trophy, green line-art logo (coffee bean on a branch in a rounded square, #3a8a3f-ish green).
+Real assets: aerial estate photo, hands holding red cherries, hand-picking, cherries drying on raised beds, award trophy, green line-art logo (coffee bean on a branch in a rounded square, #3a8a3f-ish green).
 
 ## Aesthetic direction (be decisive, not generic)
 **Concept:** a hill-estate heritage label — the feel of an old plantation ledger and a hand-printed coffee sack, not a SaaS template. Warm, tactile, quiet confidence. Reference: Western Ghats mist at dawn, kraft paper and jute sacks, letterpress labels, estate shade-tree green.
