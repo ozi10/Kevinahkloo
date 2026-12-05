@@ -246,14 +246,18 @@ test("owner confirms, ships and cancels; the customer is messaged each time; bad
 
   assert.equal((await patch(`/api/admin/orders/${id}`, { status: "confirmed" })).status, 409, "cannot confirm twice");
 
-  const sh = await patch(`/api/admin/orders/${id}`, { status: "shipped", tracking: "BlueDart 1234567890" });
+  for (const body of [{}, { courier: "BlueDart" }, { tracking: "1234567890" }, { courier: " ", tracking: "1234567890" }, { courier: "BlueDart", tracking: "ab" }]) {
+    const no = await patch(`/api/admin/orders/${id}`, { status: "shipped", ...body });
+    assert.equal(no.status, 400, "shipping needs a courier and a tracking number");
+  }
+  const sh = await patch(`/api/admin/orders/${id}`, { status: "shipped", courier: "BlueDart", tracking: "1234567890" });
   assert.equal(sh.status, 200);
   const shj = await sh.json();
   assert.equal(shj.order.status, "shipped");
-  assert.equal(shj.order.tracking, "BlueDart 1234567890");
-  assert.match(sent.at(-1).text, /BlueDart 1234567890/);
+  assert.equal(shj.order.tracking, "BlueDart, tracking no. 1234567890");
+  assert.match(sent.at(-1).text, /BlueDart, tracking no\. 1234567890/);
   assert.equal(wa.at(-1).template, "order_shipped");
-  assert.equal(wa.at(-1).params[2], "BlueDart 1234567890");
+  assert.equal(wa.at(-1).params[2], "BlueDart, tracking no. 1234567890");
 
   assert.equal((await patch(`/api/admin/orders/${id}`, { status: "cancelled" })).status, 409, "a shipped order cannot be cancelled");
   assert.equal((await patch(`/api/admin/orders/${id}`, { status: "bogus" })).status, 400);
@@ -339,4 +343,20 @@ test("plain ADMIN_PASSWORD: weak or conflicting settings are handled safely", ()
   assert.equal(both.admin.users[0].plain, "", "the hash wins and the plain text is dropped");
   const noSecret = loadConfig({ UPI_ID: "a@b", ADMIN_EMAIL: "o@x.co", ADMIN_PASSWORD: "a plain password 123" });
   assert.equal(noSecret.adminEnabled, false);
+});
+
+test("/healthz reports why admin is off using codes only, never secrets or emails", async () => {
+  const secretPw = "supersecret-plain-password-1";
+  const env = (extra) => ({ UPI_ID: "a@b", DATA_DIR: dir + "-hz", RATE_LIMIT: "off", ...extra });
+  const listen = (app) => new Promise((r) => { const sv = app.listen(0, () => r(sv)); });
+  const health = async (e) => { const { app } = await build(e); const sv = await listen(app); try { return await (await fetch(`http://127.0.0.1:${sv.address().port}/healthz`)).json(); } finally { await new Promise((r) => sv.close(r)); } };
+
+  assert.deepEqual((await health(env({}))).admin, { enabled: false, reasons: ["ADMIN_EMAIL_not_set"] });
+  const shortSecret = await health(env({ ADMIN_EMAIL: "o@x.co", ADMIN_PASSWORD: secretPw, SESSION_SECRET: "tooshort" }));
+  assert.deepEqual(shortSecret.admin.reasons, ["SESSION_SECRET_missing_or_under_32_characters"]);
+  const shortPw = await health(env({ ADMIN_EMAIL: "o@x.co", ADMIN_PASSWORD: "short", SESSION_SECRET: "s".repeat(40) }));
+  assert.deepEqual(shortPw.admin.reasons, ["ADMIN_PASSWORD_under_12_characters"]);
+  const bad = JSON.stringify([shortSecret, shortPw]);
+  assert.ok(!bad.includes(secretPw) && !bad.includes("o@x.co"), "no secret or email in the response");
+  assert.deepEqual((await health(env({ ADMIN_EMAIL: "o@x.co", ADMIN_PASSWORD: secretPw, SESSION_SECRET: "s".repeat(40) }))).admin, { enabled: true });
 });

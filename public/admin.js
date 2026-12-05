@@ -156,12 +156,18 @@
     var box = el("div", { class: "actions" });
     if (o.status === "shipped" || o.status === "cancelled") { box.append(el("span", { class: "muted" }, "This order is " + LABEL[o.status].toLowerCase() + ". No further changes.")); return box; }
     var notify = el("input", { type: "checkbox", checked: true, id: "notify-" + o.id });
-    var tracking = o.status === "confirmed" || o.status === "payment_submitted" ? el("input", { type: "text", id: "trk-" + o.id, maxlength: "200", placeholder: "Courier and tracking number (optional)", "aria-label": "Courier and tracking number" }) : null;
+    var shippable = o.status === "confirmed" || o.status === "payment_submitted";
+    var courier = shippable ? el("input", { type: "text", id: "cou-" + o.id, maxlength: "80", placeholder: "Courier name (required to ship)", "aria-label": "Courier name, required to ship", required: "required" }) : null;
+    var tracking = shippable ? el("input", { type: "text", id: "trk-" + o.id, maxlength: "100", placeholder: "Tracking number (required to ship)", "aria-label": "Tracking number, required to ship", required: "required" }) : null;
     function go(status, label) {
       return function (ev) {
         if (status === "cancelled" && !window.confirm("Cancel order " + o.id + "? The customer will be told if the message box is ticked.")) return;
+        if (status === "shipped") {
+          if (!courier || courier.value.trim().length < 2) { toast("Enter the courier name first.", true); if (courier) courier.focus(); return; }
+          if (!tracking || tracking.value.trim().length < 3) { toast("Enter the tracking number first.", true); if (tracking) tracking.focus(); return; }
+        }
         var btn = ev.currentTarget; btn.disabled = true;
-        api("/orders/" + encodeURIComponent(o.id), { method: "PATCH", body: { status: status, tracking: tracking && status === "shipped" ? tracking.value : "", notify: notify.checked } })
+        api("/orders/" + encodeURIComponent(o.id), { method: "PATCH", body: { status: status, courier: courier && status === "shipped" ? courier.value : "", tracking: tracking && status === "shipped" ? tracking.value : "", notify: notify.checked } })
           .then(function (r) {
             var i = orders.findIndex(function (x) { return x.id === o.id; }); if (i >= 0) orders[i] = r.order;
             toast(label + ": " + o.id + ". " + summary(r)); render();
@@ -170,6 +176,7 @@
       };
     }
     if (o.status === "awaiting_payment" || o.status === "payment_submitted") box.append(el("button", { type: "button", class: "btn btn--primary", on: { click: go("confirmed", "Payment confirmed") } }, o.status === "awaiting_payment" ? "Mark paid and confirm" : "Confirm payment"));
+    if (courier) box.append(el("div", { class: "grow" }, courier));
     if (tracking) box.append(el("div", { class: "grow" }, tracking));
     if (o.status === "confirmed" || o.status === "payment_submitted") box.append(el("button", { type: "button", class: "btn", on: { click: go("shipped", "Marked as shipped") } }, "Mark shipped"));
     box.append(el("button", { type: "button", class: "btn btn--danger", on: { click: go("cancelled", "Cancelled") } }, "Cancel order"));

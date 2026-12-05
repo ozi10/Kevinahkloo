@@ -53,20 +53,22 @@ export function loadConfig(env = process.env) {
   // A mistake in the admin settings must never take the shop down: it only switches the admin page off,
   // and the reason is logged at startup (and kept in cfg.adminProblems).
   cfg.adminProblems = [];
+  cfg.adminProblemCodes = []; // short codes only (never values): shown on /healthz so a misconfiguration can be diagnosed without logs
   cfg.adminWarnings = [];
   const secret = cfg.admin.sessionSecret;
-  if (cfg.admin.users.length && secret.length < 32) cfg.adminProblems.push("SESSION_SECRET (32+ random characters) is required when admin sign-in is configured");
+  if (!cfg.admin.users.length) cfg.adminProblemCodes.push("ADMIN_EMAIL_not_set");
+  if (cfg.admin.users.length && secret.length < 32) { cfg.adminProblems.push("SESSION_SECRET (32+ random characters) is required when admin sign-in is configured"); cfg.adminProblemCodes.push("SESSION_SECRET_missing_or_under_32_characters"); }
   for (const u of cfg.admin.users) {
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(u.email)) { cfg.adminProblems.push(`admin email "${u.email}" is not a valid email`); continue; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(u.email)) { cfg.adminProblems.push(`admin email "${u.email}" is not a valid email`); cfg.adminProblemCodes.push("ADMIN_EMAIL_is_not_a_valid_email"); continue; }
     if (u.hash) {
-      if (!isHash(u.hash)) cfg.adminProblems.push(`the password hash for ${u.email} is not valid: create it with  node scripts/admin-password.mjs  (or use ADMIN_PASSWORD for a plain password)`);
+      if (!isHash(u.hash)) { cfg.adminProblems.push(`the password hash for ${u.email} is not valid: create it with  node scripts/admin-password.mjs  (or use ADMIN_PASSWORD for a plain password)`); cfg.adminProblemCodes.push("ADMIN_PASSWORD_HASH_is_not_a_valid_hash"); }
       else if (u.plain) cfg.adminWarnings.push(`${u.email}: ADMIN_PASSWORD is ignored because a password hash is also set`);
       u.fp = fingerprint(u.hash); u.plain = "";
     } else if (u.plain) {
-      if (u.plain.length < MIN_PASSWORD) cfg.adminProblems.push(`the admin password for ${u.email} must be at least ${MIN_PASSWORD} characters`);
-      else if (u.plain.length > 200) cfg.adminProblems.push(`the admin password for ${u.email} is longer than 200 characters`);
+      if (u.plain.length < MIN_PASSWORD) { cfg.adminProblems.push(`the admin password for ${u.email} must be at least ${MIN_PASSWORD} characters`); cfg.adminProblemCodes.push("ADMIN_PASSWORD_under_12_characters"); }
+      else if (u.plain.length > 200) { cfg.adminProblems.push(`the admin password for ${u.email} is longer than 200 characters`); cfg.adminProblemCodes.push("ADMIN_PASSWORD_over_200_characters"); }
       else if (secret.length >= 32) u.fp = plainFingerprint(u.plain, secret); // its hash is made at startup (server/create.js)
-    } else cfg.adminProblems.push(`no password is set for ${u.email}: set ADMIN_PASSWORD (or ADMIN_PASSWORD_HASH)`);
+    } else { cfg.adminProblems.push(`no password is set for ${u.email}: set ADMIN_PASSWORD (or ADMIN_PASSWORD_HASH)`); cfg.adminProblemCodes.push("ADMIN_PASSWORD_not_set"); }
   }
   if (cfg.adminProblems.length) cfg.admin.users = [];
   cfg.adminEnabled = cfg.admin.users.length > 0;

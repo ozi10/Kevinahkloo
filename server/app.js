@@ -76,7 +76,8 @@ export function createApp({ cfg, store, mailer, whatsapp = { enabled: false, asy
   app.get("/healthz", async (_req, res) => {
     try {
       await store.healthy();
-      res.json({ ok: true });
+      // Admin status for diagnosing setup: only on/off and short reason codes, never any value.
+      res.json({ ok: true, admin: cfg.adminEnabled ? { enabled: true } : { enabled: false, reasons: cfg.adminProblemCodes } });
     } catch (e) {
       log("error", "health check failed", { err: e.message });
       res.status(503).json({ ok: false });
@@ -224,7 +225,14 @@ export function createApp({ cfg, store, mailer, whatsapp = { enabled: false, asy
     if (!isOrderId(id)) return res.status(404).json({ error: "Order not found" });
     const status = req.body?.status;
     if (!FLOW[status]) return res.status(400).json({ error: "Status must be confirmed, shipped or cancelled" });
-    const tracking = status === "shipped" ? cleanText(req.body?.tracking, 200) : "";
+    // Shipping needs both the courier name and the tracking number; they are stored together in `tracking`.
+    const courier = status === "shipped" ? cleanText(req.body?.courier, 80) : "";
+    const trackNo = status === "shipped" ? cleanText(req.body?.tracking, 100) : "";
+    if (status === "shipped" && courier.length < 2)
+      return res.status(400).json({ error: "Enter the courier name before marking this order shipped.", field: "courier" });
+    if (status === "shipped" && trackNo.length < 3)
+      return res.status(400).json({ error: "Enter the tracking number before marking this order shipped.", field: "tracking" });
+    const tracking = status === "shipped" ? `${courier}, tracking no. ${trackNo}` : "";
     const notify = req.body?.notify !== false;
     const order = await store.setStatus(id, status, { from: FLOW[status], extra: tracking ? { tracking } : {} });
     if (!order) {
