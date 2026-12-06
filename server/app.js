@@ -64,10 +64,22 @@ export function createApp({ cfg, store, mailer, whatsapp = { enabled: false, asy
   async function availability(force = false) {
     const now = Date.now();
     if (!force && availCache.v && now - availCache.at < 5000) return availCache.v;
-    const v = await store.getAvailability().catch((e) => {
-      log("warn", "availability unavailable, treating every product as available", { err: e.message });
-      return { map: {}, ready: false };
-    });
+    // Never let a slow database hold up the shop: after 1.5 s use the last known answer (or "everything available").
+    // Worst case a product the owner just marked sold out stays orderable for a few seconds.
+    let timer;
+    const slow = new Promise((r) => { timer = setTimeout(() => r(null), 1500); });
+    let v = await Promise.race([
+      store.getAvailability().catch((e) => {
+        log("warn", "availability unavailable, treating every product as available", { err: e.message });
+        return { map: {}, ready: false };
+      }),
+      slow,
+    ]);
+    clearTimeout(timer);
+    if (!v) {
+      log("warn", "availability lookup slow, using the last known answer");
+      v = availCache.v || { map: {}, ready: false };
+    }
     availCache = { at: now, v };
     return v;
   }
@@ -107,6 +119,8 @@ export function createApp({ cfg, store, mailer, whatsapp = { enabled: false, asy
 
   api.get("/config", async (_req, res) => {
     const { map } = await availability();
+    // Served from Vercel's edge for a few seconds, so most visits skip the function (and any cold start) entirely.
+    res.set("Cache-Control", "public, s-maxage=10, stale-while-revalidate=60");
     res.json({ currency: cfg.currency, shipping: cfg.shipping, products: PRODUCTS.map((p) => ({ ...p, soldOut: map[p.id] === false })) });
   });
 
@@ -224,7 +238,7 @@ export function createApp({ cfg, store, mailer, whatsapp = { enabled: false, asy
     const { id } = req.params;
     if (!isOrderId(id)) return res.status(404).json({ error: "Order not found" });
     const status = req.body?.status;
-    if (!FLOW[status]) return res.status(400).json({ error: "Status must be confirmed, shipped or cancelled" });
+    if (typeof status !== "string" || !Object.hasOwn(FLOW, status)) return res.status(400).json({ error: "Status must be confirmed, shipped or cancelled" });
     // Shipping needs both the courier name and the tracking number; they are stored together in `tracking`.
     const courier = status === "shipped" ? cleanText(req.body?.courier, 80) : "";
     const trackNo = status === "shipped" ? cleanText(req.body?.tracking, 100) : "";

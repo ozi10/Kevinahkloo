@@ -246,6 +246,8 @@ test("owner confirms, ships and cancels; the customer is messaged each time; bad
 
   assert.equal((await patch(`/api/admin/orders/${id}`, { status: "confirmed" })).status, 409, "cannot confirm twice");
 
+  for (const bad of ["constructor", "__proto__", "toString", 7, null, ["shipped"]])
+    assert.equal((await patch(`/api/admin/orders/${id}`, { status: bad })).status, 400, "odd status values are a 400, never a 500");
   for (const body of [{}, { courier: "BlueDart" }, { tracking: "1234567890" }, { courier: " ", tracking: "1234567890" }, { courier: "BlueDart", tracking: "ab" }]) {
     const no = await patch(`/api/admin/orders/${id}`, { status: "shipped", ...body });
     assert.equal(no.status, 400, "shipping needs a courier and a tracking number");
@@ -359,4 +361,29 @@ test("/healthz reports why admin is off using codes only, never secrets or email
   const bad = JSON.stringify([shortSecret, shortPw]);
   assert.ok(!bad.includes(secretPw) && !bad.includes("o@x.co"), "no secret or email in the response");
   assert.deepEqual((await health(env({ ADMIN_EMAIL: "o@x.co", ADMIN_PASSWORD: secretPw, SESSION_SECRET: "s".repeat(40) }))).admin, { enabled: true });
+});
+
+test("client IP is trusted from the platform proxy on Vercel (one rate-limit bucket per visitor, not per site)", () => {
+  const base = { UPI_ID: "shop@bank", DATA_DIR: dir };
+  assert.equal(loadConfig({ ...base, VERCEL: "1" }).trustProxy, 1);
+  assert.equal(loadConfig({ ...base, VERCEL: "1", TRUST_PROXY: "2" }).trustProxy, 2);
+  assert.equal(loadConfig({ ...base }).trustProxy, false);
+});
+
+test("a hanging database can't hold up the product list; config is edge-cacheable", async () => {
+  const d2 = await fs.mkdtemp(path.join(os.tmpdir(), "kh-slow-"));
+  const cfg2 = loadConfig({ DATA_DIR: d2, UPI_ID: "shop@bank", RATE_LIMIT: "off" });
+  const store2 = createOrderStore(d2); await store2.init();
+  store2.getAvailability = () => new Promise(() => {}); // never answers
+  const app2 = createApp({ cfg: cfg2, store: store2, mailer: { async send() {} }, whatsapp: { enabled: false, async send() {} }, log: () => {} });
+  const srv = await new Promise((r) => { const s = app2.listen(0, () => r(s)); });
+  try {
+    const t0 = Date.now();
+    const r = await fetch(`http://127.0.0.1:${srv.address().port}/api/config`);
+    const j = await r.json();
+    assert.equal(r.status, 200);
+    assert.ok(Date.now() - t0 < 3000, "answers within about 1.5 s even if the database never does");
+    assert.ok(j.products.length > 0 && j.products.every((p) => p.soldOut === false));
+    assert.match(r.headers.get("cache-control"), /s-maxage=10/);
+  } finally { await new Promise((r) => srv.close(r)); await fs.rm(d2, { recursive: true, force: true }); }
 });

@@ -279,6 +279,14 @@ p, .desc { text-wrap: pretty; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* Sold-out products */
+/* Loading placeholders: shown by the page itself, replaced when the products arrive */
+#grid .skeleton .card-media { background: var(--surface-strong); }
+.sk-line { height: 14px; border-radius: var(--r-xs); background: var(--surface-strong); }
+.sk-line--sm { width: 30%; } .sk-line--md { width: 60%; margin-top: var(--s-xs); } .sk-line--lg { height: 22px; width: 75%; }
+@media (prefers-reduced-motion: no-preference) {
+  #grid .skeleton { animation: sk-pulse 1.4s ease-in-out infinite; }
+  @keyframes sk-pulse { 50% { opacity: .45; } }
+}
 #grid .card.sold-out .card-media img { opacity: .5; filter: grayscale(.4); }
 #grid .card.sold-out h3, #grid .card.sold-out .price { color: var(--ink-muted); }
 #grid .card .btn:disabled { background: var(--surface-card); border-color: var(--hairline); color: var(--ink-subtle); }

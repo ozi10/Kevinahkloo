@@ -182,10 +182,13 @@ $("#step-utr").onsubmit = async (e) => {
 // ---- boot ----
 (async function boot() {
   try {
-    const data = await api("/config");
+    // One quiet retry: the first request after a quiet spell can be slow or fail while the server wakes up.
+    const data = await api("/config").catch(() => api("/config"));
     CONFIG = data; PRODUCTS = data.products;
     renderGrid(); render();
+    $("#grid").removeAttribute("aria-busy");
   } catch (err) {
+    $("#grid").removeAttribute("aria-busy");
     $("#grid").replaceChildren(el("p", { class: "empty", role: "alert" }, "We couldn't load the shop just now. Please refresh in a moment."));
   }
 })();

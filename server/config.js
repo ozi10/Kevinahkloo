@@ -23,7 +23,9 @@ export function loadConfig(env = process.env) {
     dataDir: env.DATA_DIR ? path.resolve(env.DATA_DIR) : path.join(root, "data"),
     siteUrl: (env.SITE_URL || "").replace(/\/$/, ""),
     // Number of reverse-proxy hops in front of the app (needed for correct client IPs / rate limiting).
-    trustProxy: env.TRUST_PROXY ? Number(env.TRUST_PROXY) : false,
+    // On Vercel the platform sets the real client IP in X-Forwarded-For (one hop). Without this every visitor would share the proxy's IP
+    // and therefore one rate-limit bucket (customers blocked together; the admin login lockable by anyone).
+    trustProxy: env.TRUST_PROXY ? Number(env.TRUST_PROXY) : env.VERCEL ? 1 : false,
     upiId: env.UPI_ID || "",
     payeeName: env.PAYEE_NAME || "Kesvina Hakloo",
     orderEmail: env.ORDER_EMAIL || "tameem@kesvinahakloo.com",
