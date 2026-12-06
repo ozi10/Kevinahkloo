@@ -21,7 +21,7 @@
       <a class="pill" href="#award">Award</a>
     </nav>
     <a class="brand logo" href="index.html"><img src="images/logo-mark.png" alt="" width="33" height="36"><span>Kesvinahakloo</span></a>
-    <div class="nav-right"><a class="pill pill--solid" href="shop.html">Shop</a></div>
+    <div class="nav-right"><a class="pill pill--solid" href="shop.html" data-umami-event="shop_click" data-umami-event-where="nav">Shop</a></div>
   </div>
 </header>
 
@@ -37,7 +37,7 @@
   <h2 data-reveal><span>Aldur,</span><span>Chikmagalur</span></h2>
   <p class="sub" data-reveal>At an elevation of 1,200 MASL.</p>
   <div class="row-btns" data-reveal>
-    <a class="btn btn--light" href="shop.html">Shop the coffee</a>
+    <a class="btn btn--light" href="shop.html" data-umami-event="shop_click" data-umami-event-where="hero">Shop the coffee</a>
     <a class="btn btn--graphite" href="#estate">Our estate</a>
   </div>
 </section>
@@ -83,7 +83,7 @@
           <li><span>Species</span><strong>Arabica, Robusta and Excelsa</strong></li>
           <li><span>Roasted</span><strong>In-house at our estate</strong></li>
         </ul>
-        <a class="btn btn--wide" href="shop.html"><span>Shop the coffee</span><span aria-hidden="true">→</span></a>
+        <a class="btn btn--wide" href="shop.html" data-umami-event="shop_click" data-umami-event-where="middle"><span>Shop the coffee</span><span aria-hidden="true">→</span></a>
       </div>
       <figure class="photo" data-reveal="img"><img src="images/roasting.jpg" alt="Freshly roasted coffee beans pouring out of the roaster" loading="lazy" width="960" height="1200"></figure>
     </div>
@@ -103,7 +103,7 @@
 <section class="dark cta">
   <div class="col">
     <p class="statement-line" data-reveal><b>Explore our collection</b> and bring home your favourite coffee today.</p>
-    <div class="row-btns" data-reveal><a class="btn btn--light" href="shop.html">Shop the collection</a></div>
+    <div class="row-btns" data-reveal><a class="btn btn--light" href="shop.html" data-umami-event="shop_click" data-umami-event-where="bottom">Shop the collection</a></div>
     <span class="label" data-reveal>Single origin, micro lots</span>
   </div>
 </section>
@@ -118,11 +118,12 @@
         <li><a href="#coffee">Coffee</a></li>
         <li><a href="#award">Award</a></li>
         <li><a href="shop.html">Shop</a></li>
-        <li><a href="mailto:tameem@kesvinahakloo.com">tameem@kesvinahakloo.com</a></li>
+        <li><a href="mailto:tameem@kesvinahakloo.com" data-umami-event="email_click">tameem@kesvinahakloo.com</a></li>
       </ul>
     </div>
     <p class="legal">© <span class="year"></span> Kesvinahakloo Estate</p>
   </div>
 </footer>
+<script src="analytics.js" defer></script>
 <script src="year.js" defer></script>
 </body></html>

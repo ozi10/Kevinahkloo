@@ -26,6 +26,8 @@ export function loadConfig(env = process.env) {
     // On Vercel the platform sets the real client IP in X-Forwarded-For (one hop). Without this every visitor would share the proxy's IP
     // and therefore one rate-limit bucket (customers blocked together; the admin login lockable by anyone).
     trustProxy: env.TRUST_PROXY ? Number(env.TRUST_PROXY) : env.VERCEL ? 1 : false,
+    // Umami Cloud website id (public, not a secret). Different ids per environment keep dev visits out of the real numbers.
+    umamiWebsiteId: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(env.UMAMI_WEBSITE_ID || "") ? env.UMAMI_WEBSITE_ID : "",
     upiId: env.UPI_ID || "",
     payeeName: env.PAYEE_NAME || "Kesvina Hakloo",
     orderEmail: env.ORDER_EMAIL || "tameem@kesvinahakloo.com",

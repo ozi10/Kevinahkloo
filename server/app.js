@@ -40,11 +40,11 @@ export function createApp({ cfg, store, mailer, whatsapp = { enabled: false, asy
       contentSecurityPolicy: {
         useDefaults: true,
         directives: {
-          "script-src": ["'self'"],
+          "script-src": ["'self'", "https://cloud.umami.is"],
           "style-src": ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
           "font-src": ["'self'", "https://fonts.gstatic.com"],
           "img-src": ["'self'", "data:"],
-          "connect-src": ["'self'"],
+          "connect-src": ["'self'", "https://gateway.umami.is", "https://api-gateway.umami.is"],
           "form-action": ["'self'"],
           "frame-ancestors": ["'none'"],
           "upgrade-insecure-requests": cfg.isProd ? [] : null,
@@ -121,7 +121,7 @@ export function createApp({ cfg, store, mailer, whatsapp = { enabled: false, asy
     const { map } = await availability();
     // Served from Vercel's edge for a few seconds, so most visits skip the function (and any cold start) entirely.
     res.set("Cache-Control", "public, s-maxage=10, stale-while-revalidate=60");
-    res.json({ currency: cfg.currency, shipping: cfg.shipping, products: PRODUCTS.map((p) => ({ ...p, soldOut: map[p.id] === false })) });
+    res.json({ currency: cfg.currency, shipping: cfg.shipping, umami: cfg.umamiWebsiteId || null, products: PRODUCTS.map((p) => ({ ...p, soldOut: map[p.id] === false })) });
   });
 
   const orderLimiter = limiter(10 * 60_000, 15);

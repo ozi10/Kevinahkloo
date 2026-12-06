@@ -387,3 +387,14 @@ test("a hanging database can't hold up the product list; config is edge-cacheabl
     assert.match(r.headers.get("cache-control"), /s-maxage=10/);
   } finally { await new Promise((r) => srv.close(r)); await fs.rm(d2, { recursive: true, force: true }); }
 });
+
+test("Umami website id is exposed to the pages only when it is a valid id; CSP allows only Umami's hosts", async () => {
+  const id = "0b6f1b1e-6a3c-4d0e-9a52-2f6f3c1d7e11";
+  assert.equal(loadConfig({ UPI_ID: "shop@bank", DATA_DIR: dir, UMAMI_WEBSITE_ID: id }).umamiWebsiteId, id);
+  for (const bad of ["", "nope", id + "x", "<script>"]) assert.equal(loadConfig({ UPI_ID: "shop@bank", DATA_DIR: dir, UMAMI_WEBSITE_ID: bad }).umamiWebsiteId, "");
+  const j = await (await fetch(base + "/api/config")).json();
+  assert.equal(j.umami, null, "no id configured in tests");
+  const csp = (await fetch(base + "/")).headers.get("content-security-policy");
+  assert.match(csp, /script-src 'self' https:\/\/cloud\.umami\.is(;|$)/);
+  assert.doesNotMatch(csp, /unsafe-eval|script-src[^;]*\*/);
+});

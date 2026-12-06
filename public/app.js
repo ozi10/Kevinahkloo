@@ -73,6 +73,8 @@ function render() {
   save();
 }
 
+const track = (name, data) => { try { window.khTrack && window.khTrack(name, data); } catch {} };
+
 // ---- drawer ----
 let lastFocus = null;
 function step(s) {
@@ -99,7 +101,7 @@ document.addEventListener("click", (e) => {
   const t = e.target.closest("button");
   if (!t) return;
   const d = t.dataset;
-  if (d.add) { cart[d.add] = Math.min(MAX_QTY, (cart[d.add] || 0) + 1); render(); open("cart"); }
+  if (d.add) { const p = find(d.add); track("add_to_cart", { product: p ? `${p.name} ${p.size}` : d.add }); cart[d.add] = Math.min(MAX_QTY, (cart[d.add] || 0) + 1); render(); open("cart"); }
   if (d.inc && !find(d.inc)?.soldOut) { cart[d.inc] = Math.min(MAX_QTY, cart[d.inc] + 1); render(); }
   if (d.dec) { if (--cart[d.dec] <= 0) delete cart[d.dec]; render(); }
   if (d.to) step(d.to);
@@ -115,11 +117,11 @@ document.addEventListener("keydown", (e) => {
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   }
 });
-$("#openCart").onclick = () => open("cart");
+$("#openCart").onclick = () => { track("cart_opened"); open("cart"); };
 $("#close").onclick = close;
 $("#overlay").onclick = close;
 $("#continue").onclick = close;
-$("#toCheckout").onclick = () => step("info");
+$("#toCheckout").onclick = () => { track("checkout_started"); step("info"); };
 
 // ---- API ----
 async function api(path, body) {
@@ -165,6 +167,7 @@ $("#step-info").onsubmit = async (e) => {
   $("#orderid").textContent = order.id;
   document.querySelectorAll(".t2").forEach((n) => (n.textContent = fmt(order.total)));
   showError("#pay-error");
+  track("payment_qr_shown", { total: order.total });
   step("pay");
 };
 
@@ -176,6 +179,7 @@ $("#step-utr").onsubmit = async (e) => {
   } catch (err) { return showError("#pay-error", err.message); }
   $("#done-id").textContent = order.id;
   cart = {}; render();
+  track("payment_submitted", { total: order.total });
   step("done");
 };
 
